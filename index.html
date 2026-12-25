@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GREEN.ECO POWER SPAIN — Facturación y Gestión</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+  <style>
+    :root {
+      --green: #00B100;
+      --green-soft: #E8F8EE;
+      --yellow: #FFD23F;
+      --yellow-accent: #F7D147;
+      --yellow-soft: #FFFBEB;
+      --bg: #F4F7F6;
+      --card: #FFFFFF;
+      --text: #1E293B;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --sidebar-w: 250px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; -webkit-font-smoothing: antialiased; }
+    button, input, select, textarea { font-family: inherit; font-size: 0.95rem; }
+    .hidden { display: none !important; }
+
+    /* LOCK SCREEN */
+    #lock-screen { position: fixed; inset: 0; z-index: 9999; background: linear-gradient(145deg, #008000 0%, #00B100 100%); display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .lock-card { background: var(--card); width: 100%; max-width: 390px; border-radius: 22px; padding: 32px 26px; box-shadow: 0 24px 60px rgba(0,0,0,0.28); text-align: center; }
+    .lock-logo { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 16px; }
+    .lock-card h1 { font-size: 1.25rem; font-weight: 800; margin-bottom: 4px; }
+    .lock-card p { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 20px; }
+    .lock-input { width: 100%; padding: 13px 16px; border: 2px solid var(--border); border-radius: 12px; text-align: center; font-size: 1.2rem; letter-spacing: 0.25em; font-weight: 700; margin-bottom: 12px; outline: none; }
+    .lock-input:focus { border-color: var(--green); }
+    .lock-hint { margin-top: 14px; font-size: 0.8rem; color: var(--text-muted); background: var(--yellow-soft); border: 1px solid #FDE68A; padding: 8px 12px; border-radius: 10px; }
+    .lock-error { color: var(--danger); font-size: 0.85rem; font-weight: 600; margin-bottom: 10px; min-height: 20px; }
+
+    /* APP LAYOUT */
+    #app-shell { display: flex; min-height: 100vh; }
+    .sidebar { width: var(--sidebar-w); background: var(--card); border-right: 1px solid var(--border); position: fixed; top: 0; left: 0; bottom: 0; display: flex; flex-direction: column; padding: 20px 14px; z-index: 100; }
+    .brand-box { display: flex; align-items: center; gap: 10px; padding: 6px 8px 18px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+    .brand-title { font-weight: 800; font-size: 0.95rem; line-height: 1.15; }
+    .brand-sub { font-size: 0.72rem; color: var(--green); font-weight: 700; }
+    .nav-list { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav-btn { display: flex; align-items: center; gap: 11px; padding: 11px 13px; border: none; background: transparent; color: var(--text-muted); font-weight: 600; border-radius: 11px; cursor: pointer; text-align: left; width: 100%; }
+    .nav-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+    .nav-btn:hover { background: var(--bg); color: var(--text); }
+    .nav-btn.active { background: var(--green-soft); color: var(--green); }
+    .sidebar-footer { border-top: 1px solid var(--border); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .sync-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.76rem; font-weight: 600; color: var(--green); background: var(--green-soft); padding: 6px 10px; border-radius: 999px; width: fit-content; }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+
+    .mobile-header { display: none; position: sticky; top: 0; z-index: 90; background: var(--card); border-bottom: 1px solid var(--border); padding: 10px 14px; align-items: center; justify-content: space-between; }
+    .bottom-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 120; background: var(--card); border-top: 1px solid var(--border); box-shadow: 0 -4px 16px rgba(0,0,0,0.06); grid-template-columns: repeat(7, 1fr); padding: 6px 2px env(safe-area-inset-bottom, 6px); }
+    .bnav-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: none; background: transparent; color: var(--text-muted); font-size: 0.63rem; font-weight: 600; padding: 5px 2px; cursor: pointer; }
+    .bnav-btn svg { width: 20px; height: 20px; }
+    .bnav-btn.active { color: var(--green); }
+
+    .app-body { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-width: 0; width: calc(100% - var(--sidebar-w)); }
+    .main-content { flex: 1; padding: 24px 26px 40px; max-width: 1480px; width: 100%; }
+    .page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 20px; }
+    .page-title { font-size: 1.5rem; font-weight: 800; }
+    .page-subtitle { font-size: 0.88rem; color: var(--text-muted); margin-top: 2px; }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); margin-bottom: 18px; }
+    .card-title { font-size: 1.02rem; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .editor-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+
+    .quick-card { background: var(--card); border: 2px solid var(--border); border-radius: var(--radius); padding: 18px; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 8px; }
+    .quick-card:hover { border-color: var(--green); }
+    .quick-card.primary { background: var(--green); color: #fff; border-color: transparent; }
+    .quick-card.accent { background: var(--yellow-soft); border-color: var(--yellow); }
+    .quick-icon { width: 40px; height: 40px; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: var(--green-soft); color: var(--green); font-weight: 800; font-size: 1.2rem; }
+    .quick-card.primary .quick-icon { background: rgba(255,255,255,0.2); color: #fff; }
+    .quick-card.accent .quick-icon { background: var(--yellow); color: var(--text); }
+    .quick-title { font-weight: 800; font-size: 1.02rem; }
+    .quick-meta { font-size: 0.84rem; opacity: 0.85; }
+
+    .kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+    .kpi-label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+    .kpi-value { font-size: 1.38rem; font-weight: 800; }
+    .kpi-card.highlight { border-left: 4px solid var(--green); background: linear-gradient(to right, var(--green-soft), #fff 45%); }
+    .kpi-card.solar { border-left: 4px solid var(--yellow-accent); background: linear-gradient(to right, var(--yellow-soft), #fff 45%); }
+
+    .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    label { font-size: 0.82rem; font-weight: 700; }
+    input[type="text"], input[type="number"], input[type="date"], input[type="email"], input[type="tel"], input[type="password"], select, textarea {
+      width: 100%; padding: 9px 11px; border: 1.5px solid var(--border); border-radius: 10px; background: #fff; color: var(--text); outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--green); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 14px; border-radius: 10px; border: 1.5px solid transparent; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .btn-primary { background: var(--green); color: #fff; }
+    .btn-primary:hover { background: #009500; }
+    .btn-solar { background: var(--yellow); color: var(--text); }
+    .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: #FECACA; }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; border-radius: 8px; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    .line-item-row { display: grid; grid-template-columns: 62px 1fr 95px 85px 34px; gap: 6px; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--border); }
+    .line-item-row.quote-row { grid-template-columns: 56px 1fr 90px 62px 80px 32px; }
+    .line-header { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; border-bottom: 1px solid var(--border); padding-bottom: 5px; }
+    .line-total-cell { font-weight: 700; text-align: right; font-size: 0.88rem; }
+
+    /* ============================================================
+       EXACT FIXED A4 DOCUMENT TEMPLATE (image_afb5d3.png)
+    ============================================================ */
+    .preview-scroll { width: 100%; overflow: hidden; }
+    .gep-preview-scaler { width: 210mm; transform-origin: top left; }
+    .gep-page {
+      width: 210mm;
+      min-height: 297mm;
+      background: #FFFFFF;
+      color: #000000;
+      font-family: Arial, Helvetica, sans-serif;
+      border: 2px solid #000000;
+      padding: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      margin: 0 auto;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+    }
+    .gep-page-break {
+      margin-top: 18px;
+      page-break-before: always;
+    }
+
+    /* TOP HEADER WITH CURVED ARCS + LOGO */
+    .gep-top {
+      position: relative;
+      height: 78mm;
+      width: 100%;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .gep-arc-svg {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 108mm;
+      height: 62mm;
+      pointer-events: none;
+    }
+    .gep-logo-img {
+      position: absolute;
+      top: 4mm;
+      right: 6mm;
+      width: 44mm;
+      height: 28mm;
+      object-fit: contain;
+    }
+    .gep-issuer {
+      position: absolute;
+      top: 16mm;
+      left: 7mm;
+      width: 100mm;
+      font-size: 9.5pt;
+      line-height: 1.32;
+      color: #000;
+    }
+    .gep-issuer-name {
+      font-size: 13pt;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .gep-meta-row {
+      position: absolute;
+      bottom: 4mm;
+      left: 7mm;
+      right: 7mm;
+      display: flex;
+      gap: 24mm;
+      align-items: flex-end;
+    }
+    .gep-meta-col {
+      display: flex;
+      flex-direction: column;
+    }
+    .gep-meta-label {
+      font-size: 12.5pt;
+      font-weight: 700;
+      font-style: italic;
+      color: #000;
+    }
+    .gep-meta-val {
+      font-size: 11pt;
+      margin-top: 1mm;
+      padding-left: 8mm;
+      color: #000;
+    }
+    .gep-page-num { position: absolute; right: 7mm; bottom: 4mm; font-size: 9pt; color: #000; }
+    .gep-meta-val.date {
+      padding-left: 0;
+    }
+
+    /* CLIENT / INSTALACION SECTION */
+    .gep-parties {
+      border-top: 2px solid #000000;
+      display: flex;
+      justify-content: space-between;
+      padding: 3.5mm 7mm 4mm 7mm;
+      min-height: 36mm;
+      flex-shrink: 0;
+    }
+    .gep-party-left {
+      width: 54%;
+      font-size: 9.8pt;
+      line-height: 1.3;
+    }
+    .gep-party-right {
+      width: 44%;
+      font-size: 9.8pt;
+      line-height: 1.3;
+    }
+    .gep-party-label {
+      font-weight: 700;
+      font-size: 11pt;
+      margin-bottom: 1.5mm;
+    }
+    .gep-party-name {
+      font-weight: 700;
+      font-style: italic;
+      font-size: 12pt;
+      margin-bottom: 1.5mm;
+    }
+    .gep-party-inst-name {
+      font-weight: 700;
+      font-size: 11pt;
+      margin-bottom: 1.5mm;
+    }
+
+    /* FIXED TABLE */
+    .gep-table-wrap {
+      padding: 0 3mm;
+      flex: 1;
+    }
+    .gep-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      border: 1.5px solid #000;
+    }
+    .gep-table thead th {
+      border: 1.5px solid #000;
+      padding: 2mm 2mm;
+      font-size: 10pt;
+      font-weight: 700;
+      text-align: center;
+      background: #FFFFFF;
+      color: #000;
+    }
+    .gep-table tbody td {
+      border-left: 1.5px solid #000;
+      border-right: 1.5px solid #000;
+      padding: 1.8mm 2.5mm;
+      font-size: 10pt;
+      height: 7.8mm;
+      vertical-align: middle;
+      color: #000;
+    }
+    .gep-table tbody tr:nth-child(even) td {
+      background: #D9D9D9;
+    }
+    .gep-table tbody tr:nth-child(odd) td {
+      background: #FFFFFF;
+    }
+    .gep-table tbody tr:last-child td {
+      border-bottom: 1.5px solid #000;
+    }
+    .gep-table .c-qty { width: 24mm; text-align: center; }
+    .gep-table .c-desc { width: auto; text-align: center; }
+    .gep-table .c-unit { width: 32mm; text-align: right; }
+    .gep-table .c-tot { width: 32mm; text-align: right; }
+
+    /* OBSERVACIONES & TOTALS */
+    .gep-mid-bottom {
+      display: flex;
+      justify-content: space-between;
+      padding: 3mm 3mm 4mm 3mm;
+      min-height: 28mm;
+      flex-shrink: 0;
+    }
+    .gep-obs {
+      width: 58%;
+      font-size: 9.8pt;
+      line-height: 1.3;
+    }
+    .gep-totals-box {
+      width: 40%;
+      font-size: 10.5pt;
+    }
+    .gep-trow {
+      display: flex;
+      justify-content: space-between;
+      padding: 1.2mm 1mm;
+    }
+    .gep-trow.bold {
+      font-weight: 700;
+    }
+
+    /* FOOTER BANK & GRAND TOTAL */
+    .gep-bottom {
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 0 3mm 3mm 3mm;
+      flex-shrink: 0;
+    }
+    .gep-bank-box {
+      border: 1.5px solid #000;
+      border-bottom: none;
+      padding: 2mm 3mm;
+      width: 96mm;
+      font-size: 9.5pt;
+      line-height: 1.45;
+    }
+    .gep-grand-box {
+      border: 2px solid #000;
+      padding: 1.8mm 3mm;
+      width: 82mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12pt;
+      font-weight: 700;
+      margin-bottom: 10mm;
+    }
+
+    /* PRESUPUESTO PAGE 2: VISTA PREVIA + GALLERY IMAGES */
+    .gep-p2-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5mm 7mm 3mm 7mm;
+      border-bottom: 2px solid #000;
+      font-size: 9pt;
+      font-weight: 700;
+    }
+    .gep-p2-title {
+      text-align: center;
+      font-size: 12.5pt;
+      font-weight: 700;
+      margin: 4mm 0 2mm 0;
+    }
+    .gep-p2-meta {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 7mm 4mm 7mm;
+      font-size: 9.5pt;
+    }
+    .gep-p2-gallery {
+      padding: 2mm 7mm 7mm 7mm;
+      display: flex;
+      flex-direction: column;
+      gap: 4mm;
+      align-items: center;
+    }
+    .gep-p2-img-card {
+      width: 100%;
+      border: 1px solid #CBD5E1;
+      border-radius: 4px;
+      padding: 2mm;
+      text-align: center;
+      background: #fff;
+    }
+    .gep-p2-img-card img {
+      max-width: 100%;
+      max-height: 110mm;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+    .gep-p2-caption {
+      font-size: 8.5pt;
+      color: #475569;
+      margin-top: 1.5mm;
+    }
+
+    /* UPLOADED THUMBNAILS IN EDITOR */
+    .quote-img-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .quote-img-thumb {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      background: #fff;
+      text-align: center;
+      position: relative;
+    }
+    .quote-img-thumb img {
+      width: 100%;
+      height: 82px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+    .quote-img-del {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+    .pill-tabs { display: inline-flex; background: var(--bg); padding: 4px; border-radius: 10px; border: 1px solid var(--border); }
+    .pill-tab { border: none; background: transparent; padding: 7px 14px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; color: var(--text-muted); cursor: pointer; }
+    .pill-tab.active { background: #fff; color: var(--green); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+    .history-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; background: #fff; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; }
+    .status-select { width: auto !important; padding: 5px 10px !important; font-size: 0.82rem !important; font-weight: 700; border-radius: 999px !important; }
+    .status-pagada { background: var(--green-soft) !important; color: var(--green) !important; border-color: #86EFAC !important; }
+    .status-pendiente { background: var(--yellow-soft) !important; color: #B45309 !important; border-color: #FDE68A !important; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .badge-fac { background: var(--green-soft); color: var(--green); }
+    .badge-pre { background: var(--yellow-soft); color: #92400E; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 500; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal-box { background: #fff; border-radius: 16px; max-width: 560px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 20px; }
+    .toast { position: fixed; bottom: 84px; right: 20px; background: #0F172A; color: #fff; padding: 11px 16px; border-radius: 10px; font-size: 0.88rem; font-weight: 600; z-index: 900; }
+
+    #print-container { display: none; }
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+    @media print {
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        background: #fff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body > *:not(#print-container) {
+        display: none !important;
+      }
+      #print-container {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .gep-page {
+        width: 100% !important;
+        min-height: 296mm !important;
+        height: 296mm !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: 2px solid #000000 !important;
+      }
+      .gep-page-break {
+        page-break-before: always !important;
+        margin-top: 0 !important;
+      }
+    }
+    @media (max-width: 1280px) { .editor-layout { grid-template-columns: minmax(0, 1fr); } .grid-5 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .app-body { margin-left: 0; width: 100%; overflow-x: hidden; }
+      .mobile-header { display: flex; }
+      .bottom-nav {
+        display: grid !important;
+        grid-template-columns: repeat(7, 1fr) !important;
+        width: 100vw !important;
+        left: 0 !important;
+        right: 0 !important;
+        padding: 5px 0 env(safe-area-inset-bottom, 5px) !important;
+      }
+      .bnav-btn {
+        font-size: 0.56rem !important;
+        padding: 4px 0 !important;
+        min-width: 0 !important;
+      }
+      .bnav-btn svg { width: 18px !important; height: 18px !important; }
+      .main-content { padding: 12px 10px 84px; width: 100%; overflow-x: hidden; }
+      .card { padding: 14px 12px; width: 100%; }
+      .grid-3, .grid-2 { grid-template-columns: minmax(0, 1fr); }
+      .btn-group {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 8px !important;
+      }
+      .btn-group .btn { width: 100% !important; white-space: normal !important; padding: 10px 6px !important; font-size: 0.86rem !important; }
+      .line-item-row, .line-item-row.quote-row {
+        display: grid !important;
+        grid-template-columns: 64px 1fr 40px !important;
+        gap: 6px !important;
+        align-items: center !important;
+      }
+      .line-item-row.line-header { display: none !important; }
+      .line-item-row input[data-field="desc"] { grid-column: 1 / -1 !important; order: -1; }
+      .line-item-row:not(.quote-row) input:nth-of-type(3) { grid-column: 2 / -1 !important; }
+      .line-total-cell { grid-column: 1 / 3 !important; text-align: left !important; font-size: 0.85rem !important; color: var(--green); }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="lock-screen">
+    <div class="lock-card">
+      <div class="lock-logo">
+        <img src="logo.png" alt="GREEN.ECO POWER SPAIN" style="height:64px;width:auto;object-fit:contain;" />
+        <div style="text-align:left">
+          <div style="font-weight:800;font-size:1.05rem;">GREEN.ECO POWER</div>
+          <div style="font-size:0.74rem;font-weight:700;color:#00B100">SPAIN · GESTIÓN PRIVADA</div>
+        </div>
+      </div>
+      <h1>Acceso restringido</h1>
+      <p>Introduce tu PIN o contraseña para continuar</p>
+      <form id="unlock-form">
+        <input type="password" id="unlock-pin" class="lock-input" placeholder="••••" required />
+        <div id="unlock-error" class="lock-error"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:13px;">Desbloquear aplicación</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="app-shell" class="hidden">
+    <aside class="sidebar">
+      <div class="brand-box">
+        <img src="logo.png" alt="GREEN.ECO POWER SPAIN" style="height:44px;width:auto;object-fit:contain;" />
+        <div>
+          <div class="brand-title">GREEN.ECO POWER</div>
+          <div class="brand-sub">SPAIN · SOLAR &amp; EV</div>
+        </div>
+      </div>
+      <nav class="nav-list" id="desktop-nav"></nav>
+      <div class="sidebar-footer">
+        <div class="sync-badge"><span class="sync-dot"></span><span class="sync-text">Guardado local</span></div>
+        <button class="btn btn-outline btn-sm" onclick="lockApp()">Bloquear sesión</button>
+      </div>
+    </aside>
+
+    <div class="app-body">
+      <header class="mobile-header">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <img src="logo.png" alt="GREEN.ECO POWER SPAIN" style="height:34px;width:auto;object-fit:contain;" />
+          <strong style="font-size:0.9rem;">GREEN.ECO POWER</strong>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="sync-badge" style="font-size:0.7rem;padding:4px 8px;"><span class="sync-dot"></span><span class="sync-text">Guardado</span></div>
+          <button class="btn btn-outline btn-sm" onclick="lockApp()">🔒</button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- 1. INICIO -->
+        <section id="view-inicio" class="view-section">
+          <div class="page-header">
+            <div><h1 class="page-title" id="home-greeting">Hola</h1><p class="page-subtitle">Resumen de actividad — GREEN.ECO POWER SPAIN</p></div>
+            <div style="display:flex;gap:8px;">
+              <select id="home-quarter" onchange="renderInicio()" style="width:auto;font-weight:700;">
+                <option value="1">1T (Ene–Mar)</option><option value="2">2T (Abr–Jun)</option>
+                <option value="3">3T (Jul–Sep)</option><option value="4">4T (Oct–Dic)</option>
+              </select>
+              <select id="home-year" onchange="renderInicio()" style="width:auto;font-weight:700;"></select>
+            </div>
+          </div>
+          <div id="no-data-card" class="card hidden" style="border:2px solid var(--yellow);background:var(--yellow-soft);">
+            <h3 class="card-title">Este dispositivo aún no tiene datos</h3>
+            <p style="margin-bottom:12px;">Importa tu copia JSON para cargar los datos fiscales, los clientes y las facturas.</p>
+            <label class="btn btn-primary">Importar copia JSON<input type="file" accept=".json,application/json" class="hidden" onchange="importJSON(this)" /></label>
+          </div>
+          <div class="grid-3" style="margin-bottom:22px;">
+            <button class="quick-card primary" onclick="openNewInvoice()">
+              <div class="quick-icon">+</div><div class="quick-title">Nueva factura</div><div class="quick-meta" id="next-fac-label">Siguiente nº: FAC-2026-169</div>
+            </button>
+            <button class="quick-card accent" onclick="openNewQuote()">
+              <div class="quick-icon">+</div><div class="quick-title">Nuevo presupuesto</div><div class="quick-meta" id="next-pre-label">Siguiente nº: PRE-2026-001</div>
+            </button>
+            <button class="quick-card" onclick="navigate('gastos')">
+              <div class="quick-icon">€</div><div class="quick-title">Apuntar un gasto</div><div class="quick-meta">Registrar ticket o factura recibida</div>
+            </button>
+          </div>
+          <h2 style="font-size:1.05rem;font-weight:800;margin-bottom:12px;">Resumen financiero del periodo</h2>
+          <div class="grid-5" id="home-kpis"></div>
+        </section>
+
+        <!-- 2. FACTURA -->
+        <section id="view-factura" class="view-section hidden">
+          <div class="page-header"><div><h1 class="page-title" id="fac-form-title">Nueva factura</h1><p class="page-subtitle">Formato oficial fijo A4 idéntico a tu plantilla</p></div><button type="button" class="btn btn-outline" onclick="openNewInvoice()">+ Nueva factura</button></div>
+          <div class="editor-layout">
+            <div class="card">
+              <div class="grid-2">
+                <div class="form-group"><label>Número de factura</label><input type="text" id="fac-num" oninput="renderDocPreview('fac')" /></div>
+                <div class="form-group"><label>Fecha</label><input type="date" id="fac-date" oninput="renderDocPreview('fac')" /></div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group"><label>IVA aplicable</label><select id="fac-iva" onchange="renderDocPreview('fac')"><option value="21">21% IVA General</option><option value="10">10% IVA Reducido</option><option value="4">4% IVA Superreducido</option><option value="0_isp">0% Inversión del Sujeto Pasivo</option></select></div>
+                <div class="form-group"><label>Retención IRPF</label><select id="fac-irpf" onchange="renderDocPreview('fac')"><option value="0">0% (Sin retención)</option><option value="7">7%</option><option value="15">15%</option></select></div>
+              </div>
+              <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;">
+              <div class="form-group"><label>Autocompletar cliente guardado</label><select id="fac-client-picker" onchange="fillClientFromPicker('fac')"><option value="">— Seleccionar cliente —</option></select></div>
+              <div class="grid-2">
+                <div class="form-group"><label>Cliente (Nombre / Empresa) *</label><input type="text" id="fac-client-name" list="saved-clients-datalist" oninput="onClientNameInput('fac')" /></div>
+                <div class="form-group"><label>CIF / NIF</label><input type="text" id="fac-client-cif" oninput="renderDocPreview('fac')" /></div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group"><label>Teléfono</label><input type="tel" id="fac-client-phone" oninput="renderDocPreview('fac')" /></div>
+                <div class="form-group"><label>Dirección fiscal</label><input type="text" id="fac-client-addr" oninput="renderDocPreview('fac')" /></div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group"><label>Instalación en (Título / Obra)</label><input type="text" id="fac-client-inst-title" oninput="renderDocPreview('fac')" placeholder="Ej: Nombre de la obra" /></div>
+                <div class="form-group"><label>Dirección instalación</label><input type="text" id="fac-client-inst" oninput="renderDocPreview('fac')" placeholder="Calle, ciudad" /></div>
+              </div>
+              <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;">
+              <div class="card-title" style="margin-bottom:8px;"><span>Conceptos / Líneas</span><button type="button" class="btn btn-outline btn-sm" onclick="addLine('fac')">+ Añadir línea</button></div>
+              <div class="line-item-row line-header"><span>Cant.</span><span>Descripción</span><span>Precio Ud.</span><span style="text-align:right">Total</span><span></span></div>
+              <div id="fac-lines-container"></div>
+              <div class="form-group" style="margin-top:12px;"><label>Observaciones</label><textarea id="fac-notes" rows="2" oninput="renderDocPreview('fac')"></textarea></div>
+              <div class="btn-group">
+                <button type="button" class="btn btn-outline" onclick="cancelDoc('fac')">Cancelar</button>
+                <button type="button" class="btn btn-outline" onclick="printDoc('fac')">Imprimir</button>
+                <button type="button" class="btn btn-solar" onclick="saveAndDownloadDoc('fac')">Guardar y PDF</button>
+                <button type="button" class="btn btn-primary" onclick="saveDoc('fac')">Guardar</button>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:0.8rem;font-weight:700;color:var(--text-muted);margin-bottom:8px;">VISTA PREVIA A4 FIJA</div>
+              <div class="preview-scroll"><div id="fac-preview"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. PRESUPUESTO -->
+        <section id="view-presupuesto" class="view-section hidden">
+          <div class="page-header">
+            <div><h1 class="page-title" id="pre-form-title">Nuevo presupuesto</h1><p class="page-subtitle">Formato fijo A4 + Hoja de imágenes de la instalación</p></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-outline" onclick="openNewQuote()">+ Nuevo presupuesto</button><button type="button" class="btn btn-solar" onclick="convertCurrentQuoteToInvoice()">Convertir en factura</button></div>
+          </div>
+          <div class="editor-layout">
+            <div class="card">
+              <div class="grid-2">
+                <div class="form-group"><label>Número de presupuesto</label><input type="text" id="pre-num" oninput="renderDocPreview('pre')" /></div>
+                <div class="form-group"><label>Fecha</label><input type="date" id="pre-date" oninput="renderDocPreview('pre')" /></div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group"><label>IVA aplicable</label><select id="pre-iva" onchange="renderDocPreview('pre')"><option value="21">21% IVA General</option><option value="10">10% IVA Reducido</option><option value="4">4% IVA Superreducido</option><option value="0_isp">0% Inversión del Sujeto Pasivo</option></select></div>
+                <div class="form-group"><label>Potencia instalada (ej: 6 kWp)</label><input type="text" id="pre-power" oninput="renderDocPreview('pre')" placeholder="Ej: 6 kWp" /></div>
+              </div>
+              <div class="form-group"><label>Precios unitarios</label><select id="pre-hide-unit" onchange="renderDocPreview('pre')"><option value="show">Mostrar precios unitarios</option><option value="included">Mostrar "Incluido" en todo</option></select></div>
+              <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;">
+              <div class="form-group"><label>Autocompletar cliente guardado</label><select id="pre-client-picker" onchange="fillClientFromPicker('pre')"><option value="">— Seleccionar cliente —</option></select></div>
+              <div class="grid-2">
+                <div class="form-group"><label>Cliente / Finca *</label><input type="text" id="pre-client-name" list="saved-clients-datalist" oninput="onClientNameInput('pre')" /></div>
+                <div class="form-group"><label>CIF / NIF</label><input type="text" id="pre-client-cif" oninput="renderDocPreview('pre')" /></div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group"><label>Teléfono</label><input type="tel" id="pre-client-phone" oninput="renderDocPreview('pre')" /></div>
+                <div class="form-group"><label>Dirección fiscal</label><input type="text" id="pre-client-addr" oninput="renderDocPreview('pre')" /></div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group"><label>Instalación en (Título / Población)</label><input type="text" id="pre-client-inst-title" oninput="renderDocPreview('pre')" placeholder="Ej: El Rebolledo, Alicante" /></div>
+                <div class="form-group"><label>Dirección instalación</label><input type="text" id="pre-client-inst" oninput="renderDocPreview('pre')" /></div>
+              </div>
+              <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;">
+              <div class="card-title" style="margin-bottom:8px;"><span>Componentes / Partidas</span><button type="button" class="btn btn-outline btn-sm" onclick="addLine('pre')">+ Añadir línea</button></div>
+              <div class="line-item-row quote-row line-header"><span>Cant.</span><span>Componente</span><span>Unidad</span><span>Inc.</span><span style="text-align:right">Total</span><span></span></div>
+              <div id="pre-lines-container"></div>
+              <div class="form-group" style="margin-top:12px;"><label>Observaciones / Condiciones de pago</label><textarea id="pre-notes" rows="2" oninput="renderDocPreview('pre')"></textarea></div>
+
+              <!-- IMÁGENES PARA PRESUPUESTO (GALERÍA O ARCHIVOS) -->
+              <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
+              <div class="form-group">
+                <label style="color:var(--green);font-size:0.9rem;">Imágenes del presupuesto (Vista aérea, inversor, rendimiento, esquema...)</label>
+                <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;">Puedes subir varias imágenes desde la <strong>galería del móvil</strong> o desde <strong>archivos del ordenador</strong>. Aparecerán en la página 2 del PDF.</p>
+                <input type="file" id="pre-images-input" accept="image/*" multiple onchange="handleQuoteImages(this)" style="padding:8px;border:1.5px dashed var(--green);border-radius:10px;background:var(--green-soft);cursor:pointer;" />
+                <div id="pre-images-thumbs" class="quote-img-grid"></div>
+              </div>
+
+              <div class="btn-group">
+                <button type="button" class="btn btn-outline" onclick="cancelDoc('pre')">Cancelar</button>
+                <button type="button" class="btn btn-outline" onclick="printDoc('pre')">Imprimir</button>
+                <button type="button" class="btn btn-solar" onclick="saveAndDownloadDoc('pre')">Guardar y PDF</button>
+                <button type="button" class="btn btn-primary" onclick="saveDoc('pre')">Guardar</button>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:0.8rem;font-weight:700;color:var(--text-muted);margin-bottom:8px;">VISTA PREVIA A4 FIJA (PÁG. 1 Y 2)</div>
+              <div class="preview-scroll"><div id="pre-preview"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. HISTORIAL -->
+        <section id="view-historial" class="view-section hidden">
+          <div class="page-header"><div><h1 class="page-title">Historial de documentos</h1><p class="page-subtitle">Gestiona facturas emitidas y presupuestos</p></div></div>
+          <div class="card">
+            <div class="filter-bar">
+              <div class="pill-tabs">
+                <button class="pill-tab active" data-type="all" onclick="setHistoryType('all', this)">Todos</button>
+                <button class="pill-tab" data-type="fac" onclick="setHistoryType('fac', this)">Facturas</button>
+                <button class="pill-tab" data-type="pre" onclick="setHistoryType('pre', this)">Presupuestos</button>
+              </div>
+              <input type="text" id="hist-search" placeholder="Buscar por nº, cliente, CIF o concepto..." oninput="renderHistory()" style="flex:1;min-width:200px;" />
+              <select id="hist-quarter" onchange="renderHistory()" style="width:auto;"><option value="all">Todos los trimestres</option><option value="1">1T</option><option value="2">2T</option><option value="3">3T</option><option value="4">4T</option></select>
+              <select id="hist-year" onchange="renderHistory()" style="width:auto;"></select>
+            </div>
+            <div id="history-list"></div>
+          </div>
+        </section>
+
+        <!-- 5. GASTOS -->
+        <section id="view-gastos" class="view-section hidden">
+          <div class="page-header"><div><h1 class="page-title">Control de gastos</h1><p class="page-subtitle">Registra tickets y facturas recibidas con foto adjunta</p></div></div>
+          <div class="editor-layout">
+            <div class="card">
+              <h3 class="card-title" id="exp-form-title">Registrar gasto</h3>
+              <form id="expense-form" onsubmit="saveExpense(event)">
+                <input type="hidden" id="exp-edit-id" value="" />
+                <div class="grid-2">
+                  <div class="form-group"><label>Fecha *</label><input type="date" id="exp-date" required /></div>
+                  <div class="form-group"><label>Categoría</label><select id="exp-cat"><option>Material Solar / Eléctrico</option><option>Puntos de Recarga EV</option><option>Combustible / Vehículo</option><option>Herramientas / EPIs</option><option>Autónomos / Asesoría</option><option>Suministros / Oficina</option><option>Otros gastos</option></select></div>
+                </div>
+                <div class="form-group"><label>Proveedor / Concepto *</label><input type="text" id="exp-desc" required /></div>
+                <div class="grid-2">
+                  <div class="form-group"><label>Base imponible (€) *</label><input type="number" step="0.01" min="0" id="exp-base" required oninput="updateExpenseCalc()" /></div>
+                  <div class="form-group"><label>% IVA soportado</label><select id="exp-iva" onchange="updateExpenseCalc()"><option value="21">21%</option><option value="10">10%</option><option value="4">4%</option><option value="0">0%</option></select></div>
+                </div>
+                <div style="background:var(--bg);padding:10px 14px;border-radius:10px;display:flex;justify-content:space-between;margin-bottom:14px;">
+                  <span>IVA soportado: <strong id="exp-iva-preview">0,00 €</strong></span>
+                  <span>Total: <strong id="exp-total-preview">0,00 €</strong></span>
+                </div>
+                <div class="form-group">
+                  <label>Foto del ticket o factura</label>
+                  <input type="file" id="exp-photo" accept="image/*" capture="environment" onchange="handleExpensePhoto(this)" />
+                  <div id="exp-photo-preview-box" class="hidden" style="margin-top:8px;">
+                    <img id="exp-photo-img" src="" style="max-height:140px;border-radius:8px;" />
+                    <button type="button" class="btn btn-danger btn-sm" style="display:block;margin-top:6px;" onclick="clearExpensePhoto()">Quitar foto</button>
+                  </div>
+                </div>
+                <div class="btn-group"><button type="submit" class="btn btn-primary">Guardar gasto</button><button type="button" class="btn btn-outline" onclick="resetExpenseForm()">Limpiar</button></div>
+              </form>
+            </div>
+            <div class="card">
+              <div class="card-title"><span>Listado de gastos</span><div style="display:flex;gap:6px;"><select id="exp-filter-q" onchange="renderExpenses()" style="width:auto;padding:5px 8px;"><option value="all">Todos</option><option value="1">1T</option><option value="2">2T</option><option value="3">3T</option><option value="4">4T</option></select><select id="exp-filter-y" onchange="renderExpenses()" style="width:auto;padding:5px 8px;"></select></div></div>
+              <div id="expenses-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. IMPUESTOS -->
+        <section id="view-impuestos" class="view-section hidden">
+          <div class="page-header">
+            <div><h1 class="page-title">Impuestos trimestrales (España)</h1><p class="page-subtitle">Cálculo orientativo Modelo 303 (IVA) y Modelo 130 (IRPF)</p></div>
+            <div style="display:flex;gap:8px;">
+              <select id="tax-quarter" onchange="renderTaxes()" style="width:auto;font-weight:700;"><option value="1">1T</option><option value="2">2T</option><option value="3">3T</option><option value="4">4T</option></select>
+              <select id="tax-year" onchange="renderTaxes()" style="width:auto;font-weight:700;"></select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><h3 class="card-title">Liquidación de IVA (Modelo 303)</h3><div id="tax-iva-breakdown"></div></div>
+            <div class="card"><h3 class="card-title">IRPF orientativo (Modelo 130)</h3><div id="tax-irpf-breakdown"></div></div>
+          </div>
+        </section>
+
+        <!-- 7. AJUSTES -->
+        <section id="view-ajustes" class="view-section hidden">
+          <div class="page-header"><div><h1 class="page-title">Ajustes y copias de seguridad</h1><p class="page-subtitle">Datos fiscales de GREEN.ECO POWER SPAIN</p></div></div>
+          <div class="grid-2">
+            <div class="card">
+              <h3 class="card-title">Datos fiscales del emisor</h3>
+              <form onsubmit="saveSettings(event)">
+                <div class="form-group"><label>Nombre comercial</label><input type="text" id="set-brand" /></div>
+                <div class="grid-2">
+                  <div class="form-group"><label>Titular</label><input type="text" id="set-name" /></div>
+                  <div class="form-group"><label>NIF / CIF</label><input type="text" id="set-cif" /></div>
+                </div>
+                <div class="form-group"><label>Dirección fiscal</label><input type="text" id="set-address" /></div>
+                <div class="grid-2">
+                  <div class="form-group"><label>Teléfono</label><input type="text" id="set-phone" /></div>
+                  <div class="form-group"><label>Emails</label><input type="text" id="set-email" /></div>
+                </div>
+                <div class="form-group"><label>Banco e IBAN</label><input type="text" id="set-bank" placeholder="CaixaBank ES00 0000 ..." /></div>
+                <div class="form-group"><label>Titular de la cuenta</label><input type="text" id="set-bank-holder" /></div>
+                <button type="submit" class="btn btn-primary">Guardar datos fiscales</button>
+              </form>
+            </div>
+            <div>
+              <div class="card">
+                <h3 class="card-title">Seguridad</h3>
+                <div class="form-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="set-lock-enabled" style="width:auto;" onchange="toggleLockSetting()" />Exigir PIN al iniciar</label></div>
+                <div class="form-group"><label>Nuevo PIN</label><div style="display:flex;gap:8px;"><input type="password" id="set-new-pin" placeholder="Mín. 4 caracteres" /><button type="button" class="btn btn-solar" onclick="updatePin()">Cambiar PIN</button></div></div>
+                <button type="button" class="btn btn-outline" onclick="lockApp()">Bloquear sesión ahora</button>
+              </div>
+              <div class="card">
+                <h3 class="card-title">Copia de seguridad</h3>
+                <div class="btn-group" style="margin-top:0;">
+                  <button type="button" class="btn btn-primary" onclick="exportJSON()">Exportar JSON</button>
+                  <label class="btn btn-outline" style="margin:0;">Importar JSON<input type="file" accept=".json" class="hidden" onchange="importJSON(this)" /></label>
+                </div>
+                <div class="btn-group">
+                  <button type="button" class="btn btn-solar" onclick="exportCSV('fac')">Exportar Facturas CSV</button>
+                  <button type="button" class="btn btn-outline" onclick="exportCSV('exp')">Exportar Gastos CSV</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <nav class="bottom-nav" id="mobile-nav"></nav>
+  </div>
+
+  <div id="modal-backdrop" class="modal-backdrop hidden" onclick="if(event.target.id==='modal-backdrop')hideModal()">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><strong id="modal-title">Vista previa</strong><button class="btn btn-outline btn-sm" onclick="hideModal()">Cerrar</button></div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+  <div id="print-container"></div>
+  <div id="toast" class="toast hidden"></div>
+  <datalist id="saved-clients-datalist"></datalist>
+
+  <script>
+    const STORAGE_KEY = 'green_eco_power_spain_v4';
+    // Sin datos personales: este archivo es público. Los datos entran por Ajustes > Importar JSON y viven solo en cada dispositivo.
+    const DEFAULT_DATA = {
+      settings: { brand: 'GREEN.ECO POWER SPAIN', name: '', cif: '', address: '', phone: '', email: '', bank: '', bankHolder: '', pin: '', lockEnabled: false },
+      clients: [], invoices: [], quotes: [], expenses: []
+    };
+
+    let appData = loadData();
+    let historyTypeFilter = 'all';
+    let currentEditId = { fac: null, pre: null };
+    let currentLines = { fac: [], pre: [] };
+    let currentQuoteImages = []; // Array of { dataUrl, name }
+    let currentExpensePhoto = '';
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('green_eco_power_spain_v3');
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        return {
+          settings: { ...DEFAULT_DATA.settings, ...(parsed.settings || {}) },
+          clients: Array.isArray(parsed.clients) ? parsed.clients : DEFAULT_DATA.clients,
+          invoices: (Array.isArray(parsed.invoices) && parsed.invoices.length > 0) ? parsed.invoices : DEFAULT_DATA.invoices,
+          quotes: Array.isArray(parsed.quotes) ? parsed.quotes : [],
+          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
+        };
+      } catch (e) { return structuredClone(DEFAULT_DATA); }
+    }
+    function persistData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        document.querySelectorAll('.sync-text').forEach(el => { el.textContent = 'Guardado · ' + new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }); });
+        return true;
+      } catch (e) { showToast('NO se ha guardado: espacio local lleno. Exporta una copia JSON y quita imágenes o fotos.', true); return false; }
+    }
+    // Aplica un cambio y, si no cabe en localStorage, lo deshace para no dar por guardado algo que se perdería
+    function commitChange(key, newList) {
+      const prev = appData[key];
+      appData[key] = newList;
+      if (persistData()) return true;
+      appData[key] = prev;
+      return false;
+    }
+
+    const NAV_ITEMS = [
+      { id: 'inicio', label: 'Inicio', short: 'Inicio', icon: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>' },
+      { id: 'factura', label: 'Factura', short: 'Factura', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>' },
+      { id: 'presupuesto', label: 'Presupuestos', short: 'Presup.', icon: '<rect x="5" y="3" width="14" height="18" rx="2"/>' },
+      { id: 'historial', label: 'Historial', short: 'Historial', icon: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>' },
+      { id: 'gastos', label: 'Gastos', short: 'Gastos', icon: '<rect x="2" y="5" width="20" height="14" rx="2"/>' },
+      { id: 'impuestos', label: 'Impuestos', short: 'Impuestos', icon: '<line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>' },
+      { id: 'ajustes', label: 'Ajustes', short: 'Ajustes', icon: '<circle cx="12" cy="12" r="3"/>' }
+    ];
+
+    function buildNavs() {
+      document.getElementById('desktop-nav').innerHTML = NAV_ITEMS.map(i => `<button class="nav-btn" data-nav="${i.id}" onclick="navigate('${i.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${i.icon}</svg><span>${i.label}</span></button>`).join('');
+      document.getElementById('mobile-nav').innerHTML = NAV_ITEMS.map(i => `<button class="bnav-btn" data-nav="${i.id}" onclick="navigate('${i.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${i.icon}</svg><span>${i.short}</span></button>`).join('');
+    }
+    function navigate(id) {
+      document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('view-' + id).classList.remove('hidden');
+      document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === id));
+      if (id === 'inicio') renderInicio();
+      if (id === 'factura') { refreshClientPickers(); renderDocPreview('fac'); }
+      if (id === 'presupuesto') { refreshClientPickers(); renderQuoteImageThumbs(); renderDocPreview('pre'); }
+      if (id === 'historial') renderHistory();
+      if (id === 'gastos') renderExpenses();
+      if (id === 'impuestos') renderTaxes();
+      if (id === 'ajustes') loadSettingsForm();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function initSecurity() {
+      if (!appData.settings.pin) appData.settings.lockEnabled = false;
+      document.getElementById('lock-screen').classList.toggle('hidden', !appData.settings.lockEnabled);
+      document.getElementById('app-shell').classList.toggle('hidden', appData.settings.lockEnabled);
+    }
+    document.getElementById('unlock-form').addEventListener('submit', e => {
+      e.preventDefault();
+      if (document.getElementById('unlock-pin').value === appData.settings.pin) {
+        document.getElementById('unlock-error').textContent = '';
+        document.getElementById('unlock-pin').value = '';
+        document.getElementById('lock-screen').classList.add('hidden');
+        document.getElementById('app-shell').classList.remove('hidden');
+      } else document.getElementById('unlock-error').textContent = 'PIN incorrecto.';
+    });
+    function lockApp() { if (!appData.settings.pin) { showToast('Primero crea un PIN en Ajustes.', true); return; } document.getElementById('app-shell').classList.add('hidden'); document.getElementById('lock-screen').classList.remove('hidden'); }
+
+    // Fecha local (toISOString usa UTC y de madrugada devolvía el día anterior)
+    function todayISO() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+    function round2(n) { return Math.round(parseFloat(((Number(n) || 0) * 100).toPrecision(12))) / 100; }
+    function lineTotal(l) { return round2((Number(l.qty) || 0) * (Number(l.price) || 0)); }
+    function getQuarter(d) { return Math.ceil((new Date(d + 'T12:00:00').getMonth() + 1) / 3); }
+    function getYear(d) { return new Date(d + 'T12:00:00').getFullYear(); }
+    function fmtEur(n) { return '€' + (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function fmtEurES(n) { return (Number(n) || 0).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
+    const MESES_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    function fmtDateLong(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-');
+      return `${parseInt(d,10)} de ${MESES_ES[parseInt(m,10)-1]} ${y}`;
+    }
+    function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+    function populateYearSelects() {
+      const nowY = new Date().getFullYear();
+      // Todos los años con datos, para que ninguno desaparezca de los filtros al cambiar de año
+      const years = [...new Set([nowY + 1, nowY, nowY - 1, ...[...appData.invoices, ...appData.quotes, ...appData.expenses].filter(d => d.date).map(d => getYear(d.date))])].sort((a, b) => b - a);
+      const q = String(Math.ceil((new Date().getMonth() + 1) / 3));
+      ['home-year','tax-year','exp-filter-y','hist-year'].forEach(id => {
+        const sel = document.getElementById(id);
+        const prev = sel.value;
+        sel.innerHTML = (id === 'hist-year' || id === 'exp-filter-y' ? '<option value="all">Todos los años</option>' : '') + years.map(y => `<option value="${y}">${y}</option>`).join('');
+        sel.value = prev || String(nowY);
+      });
+      if (!document.getElementById('home-quarter').dataset.init) { document.getElementById('home-quarter').value = q; document.getElementById('home-quarter').dataset.init = '1'; }
+      if (!document.getElementById('tax-quarter').dataset.init) { document.getElementById('tax-quarter').value = q; document.getElementById('tax-quarter').dataset.init = '1'; }
+    }
+
+    // Facturas: numeración continua entre años (FAC-2025-102 -> FAC-2026-103). Presupuestos: empiezan en 001 cada año.
+    function getNextDocNumber(type) {
+      const year = new Date().getFullYear();
+      const re = type === 'fac' ? /^FAC-\d{4}-(\d+)$/ : new RegExp(`^PRE-${year}-(\\d+)$`);
+      let maxNum = type === 'fac' ? 168 : 0;
+      (type === 'fac' ? appData.invoices : appData.quotes).forEach(doc => {
+        const m = re.exec(doc.number || '');
+        if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+      });
+      return `${type === 'fac' ? 'FAC' : 'PRE'}-${year}-${String(maxNum + 1).padStart(3, '0')}`;
+    }
+
+    function calcDocTotals(doc) {
+      const base = round2((doc.lines || []).reduce((s, l) => s + lineTotal(l), 0));
+      const isISP = doc.iva === '0_isp';
+      const ivaRate = isISP ? 0 : (Number(doc.iva) || 0);
+      const irpfRate = Number(doc.irpf) || 0;
+      const ivaAmount = round2(base * ivaRate / 100);
+      const irpfAmount = round2(base * irpfRate / 100);
+      return { base, isISP, ivaRate, ivaAmount, irpfRate, irpfAmount, total: round2(base + ivaAmount - irpfAmount) };
+    }
+
+    function renderInicio() {
+      populateYearSelects();
+      const h = new Date().getHours();
+      document.getElementById('home-greeting').textContent = (h >= 6 && h < 14 ? 'Buenos días' : h >= 14 && h < 21 ? 'Buenas tardes' : 'Buenas noches') + (appData.settings.name ? ', ' + appData.settings.name.split(' ')[0] : '');
+      document.getElementById('no-data-card').classList.toggle('hidden', !!(appData.settings.cif || appData.invoices.length));
+      const q = Number(document.getElementById('home-quarter').value);
+      const y = Number(document.getElementById('home-year').value);
+      document.getElementById('next-fac-label').textContent = 'Siguiente nº: ' + getNextDocNumber('fac');
+      document.getElementById('next-pre-label').textContent = 'Siguiente nº: ' + getNextDocNumber('pre');
+      let fact = 0, ivaC = 0, gast = 0, ivaS = 0;
+      appData.invoices.filter(f => f.date && getQuarter(f.date) === q && getYear(f.date) === y).forEach(f => { const t = calcDocTotals(f); fact += t.base; if (!t.isISP) ivaC += t.ivaAmount; });
+      appData.expenses.filter(e => e.date && getQuarter(e.date) === q && getYear(e.date) === y).forEach(e => { gast += Number(e.base)||0; ivaS += round2((Number(e.base)||0)*(Number(e.ivaRate)||0)/100); });
+      const ivaP = ivaC - ivaS;
+      document.getElementById('home-kpis').innerHTML = `
+        <div class="kpi-card highlight"><div class="kpi-label">Facturado (sin IVA)</div><div class="kpi-value">${fmtEurES(fact)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Gastos (base)</div><div class="kpi-value">${fmtEurES(gast)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">IVA cobrado</div><div class="kpi-value">${fmtEurES(ivaC)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">IVA soportado</div><div class="kpi-value">${fmtEurES(ivaS)}</div></div>
+        <div class="kpi-card solar"><div class="kpi-label">${ivaP >= 0 ? 'IVA a pagar' : 'IVA a compensar'}</div><div class="kpi-value">${fmtEurES(Math.abs(ivaP))}</div></div>`;
+    }
+
+    function refreshClientPickers() {
+      document.getElementById('saved-clients-datalist').innerHTML = appData.clients.map(c => `<option value="${esc(c.name)}">`).join('');
+      ['fac','pre'].forEach(t => {
+        document.getElementById(`${t}-client-picker`).innerHTML = '<option value="">— Seleccionar cliente —</option>' + appData.clients.map((c,i) => `<option value="${i}">${esc(c.name)} ${c.cif ? '('+esc(c.cif)+')':''}</option>`).join('');
+      });
+    }
+    function fillClientFromPicker(t) {
+      const c = appData.clients[Number(document.getElementById(`${t}-client-picker`).value)];
+      if (!c) return;
+      document.getElementById(`${t}-client-name`).value = c.name||'';
+      document.getElementById(`${t}-client-cif`).value = c.cif||'';
+      document.getElementById(`${t}-client-phone`).value = c.phone||'';
+      document.getElementById(`${t}-client-addr`).value = c.addr||'';
+      document.getElementById(`${t}-client-inst`).value = c.inst||'';
+      document.getElementById(`${t}-client-inst-title`).value = c.instTitle||'';
+      renderDocPreview(t);
+    }
+    function onClientNameInput(t) {
+      const m = appData.clients.find(c => c.name.toLowerCase() === document.getElementById(`${t}-client-name`).value.trim().toLowerCase());
+      if (m) {
+        document.getElementById(`${t}-client-cif`).value = m.cif||'';
+        document.getElementById(`${t}-client-phone`).value = m.phone||'';
+        document.getElementById(`${t}-client-addr`).value = m.addr||'';
+        document.getElementById(`${t}-client-inst`).value = m.inst||'';
+        document.getElementById(`${t}-client-inst-title`).value = m.instTitle||'';
+      }
+      renderDocPreview(t);
+    }
+    // Un campo vacío no borra lo ya guardado, y la obra de una factura no pasa a ser la dirección habitual de un cliente existente
+    function upsertClient(c) {
+      if (!c.name) return;
+      const i = appData.clients.findIndex(x => (x.name || '').toLowerCase() === c.name.toLowerCase());
+      if (i < 0) { appData.clients.push({ ...c }); return; }
+      const upd = {};
+      ['cif', 'phone', 'addr'].forEach(k => { if (c[k]) upd[k] = c[k]; });
+      appData.clients[i] = { ...appData.clients[i], ...upd };
+    }
+    function setFormTitle(t) {
+      const d = findDoc(t, currentEditId[t]);
+      document.getElementById(`${t}-form-title`).textContent = d ? 'Editando ' + d.number : (t === 'fac' ? 'Nueva factura' : 'Nuevo presupuesto');
+    }
+
+    function openNewInvoice() {
+      currentEditId.fac = null;
+      setFormTitle('fac');
+      document.getElementById('fac-num').value = getNextDocNumber('fac');
+      document.getElementById('fac-date').value = todayISO();
+      document.getElementById('fac-iva').value = '21'; document.getElementById('fac-irpf').value = '0';
+      ['picker','name','cif','phone','addr','inst','inst-title'].forEach(k => document.getElementById('fac-client-' + k).value = '');
+      document.getElementById('fac-notes').value = '';
+      currentLines.fac = [{ qty: 1, desc: '', price: 0 }];
+      renderLines('fac'); navigate('factura');
+    }
+    function openNewQuote() {
+      currentEditId.pre = null;
+      currentQuoteImages = [];
+      setFormTitle('pre');
+      document.getElementById('pre-num').value = getNextDocNumber('pre');
+      document.getElementById('pre-date').value = todayISO();
+      document.getElementById('pre-iva').value = '21';
+      document.getElementById('pre-power').value = '';
+      document.getElementById('pre-hide-unit').value = 'show';
+      ['picker','name','cif','phone','addr','inst','inst-title'].forEach(k => document.getElementById('pre-client-' + k).value = '');
+      document.getElementById('pre-notes').value = 'Forma de pago: 50% al confirmar y 50% al terminar la instalación. Garantía de 2 años en equipos y mano de obra.';
+      currentLines.pre = [{ qty: 1, desc: '', price: 0, included: false }];
+      renderLines('pre'); renderQuoteImageThumbs(); navigate('presupuesto');
+    }
+
+    /* ============================================================
+       PRESUPUESTO: SUBIR IMÁGENES (GALERÍA O ARCHIVOS)
+    ============================================================ */
+    // Reduce la foto (máx. 1100px, JPEG 0.80) para no llenar localStorage
+    function compressImage(file, maxDim = 1100, quality = 0.80) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          const k = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * k)); canvas.height = Math.max(1, Math.round(img.height * k));
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error(file.name)); };
+        img.src = url;
+      });
+    }
+    async function handleQuoteImages(input) {
+      const files = Array.from(input.files || []);
+      input.value = '';
+      for (const file of files) { // de una en una: conserva el orden elegido
+        try { currentQuoteImages.push({ dataUrl: await compressImage(file), name: file.name.replace(/\.[^.]+$/, '') }); }
+        catch (e) { showToast('No se pudo leer la imagen: ' + file.name, true); }
+      }
+      renderQuoteImageThumbs();
+      renderDocPreview('pre');
+    }
+    function removeQuoteImage(idx) {
+      currentQuoteImages.splice(idx, 1);
+      renderQuoteImageThumbs();
+      renderDocPreview('pre');
+    }
+    function renderQuoteImageThumbs() {
+      const box = document.getElementById('pre-images-thumbs');
+      if (!box) return;
+      box.innerHTML = currentQuoteImages.map((img, i) => `
+        <div class="quote-img-thumb">
+          <img src="${img.dataUrl}" alt="${esc(img.name)}" />
+          <div style="font-size:0.7rem;color:#64748B;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(img.name || 'Imagen ' + (i+1))}</div>
+          <button type="button" class="quote-img-del" onclick="removeQuoteImage(${i})" title="Eliminar imagen">×</button>
+        </div>
+      `).join('');
+    }
+
+    function addLine(t) { currentLines[t].push({ qty: 1, desc: '', price: 0, included: false }); renderLines(t); renderDocPreview(t); }
+    function removeLine(t, i) { if (currentLines[t].length <= 1) currentLines[t][0] = { qty: 1, desc: '', price: 0, included: false }; else currentLines[t].splice(i, 1); renderLines(t); renderDocPreview(t); }
+    function updateLine(t, i, f, v) {
+      currentLines[t][i][f] = (f === 'qty' || f === 'price') ? (parseFloat(v) || 0) : v;
+      const el = document.getElementById(`${t}-line-total-${i}`);
+      if (el) { const l = currentLines[t][i]; el.textContent = (t === 'pre' && l.included) ? 'Incluido' : fmtEur(lineTotal(l)); }
+      renderDocPreview(t);
+    }
+    function renderLines(t) {
+      document.getElementById(`${t}-lines-container`).innerHTML = currentLines[t].map((l, i) => t === 'fac'
+        ? `<div class="line-item-row"><input type="number" step="0.01" value="${l.qty}" oninput="updateLine('fac',${i},'qty',this.value)" /><input type="text" data-field="desc" value="${esc(l.desc)}" oninput="updateLine('fac',${i},'desc',this.value)" placeholder="Descripción" /><input type="number" step="0.01" value="${l.price}" oninput="updateLine('fac',${i},'price',this.value)" /><div class="line-total-cell" id="fac-line-total-${i}">${fmtEur(lineTotal(l))}</div><button type="button" class="btn btn-danger btn-sm" onclick="removeLine('fac',${i})">×</button></div>`
+        : `<div class="line-item-row quote-row"><input type="number" step="0.01" value="${l.qty}" oninput="updateLine('pre',${i},'qty',this.value)" /><input type="text" data-field="desc" value="${esc(l.desc)}" oninput="updateLine('pre',${i},'desc',this.value)" placeholder="Componente" /><input type="number" step="0.01" value="${l.price}" ${l.included?'disabled':''} oninput="updateLine('pre',${i},'price',this.value)" /><label style="display:flex;align-items:center;gap:3px;font-size:0.72rem;"><input type="checkbox" style="width:auto;" ${l.included?'checked':''} onchange="updateLine('pre',${i},'included',this.checked);renderLines('pre');" />Inc.</label><div class="line-total-cell" id="pre-line-total-${i}">${l.included?'Incluido':fmtEur(lineTotal(l))}</div><button type="button" class="btn btn-danger btn-sm" onclick="removeLine('pre',${i})">×</button></div>`
+      ).join('');
+    }
+
+    function readDocFromForm(t) {
+      return {
+        id: currentEditId[t] || (t + '_' + Date.now()),
+        type: t,
+        number: document.getElementById(`${t}-num`).value.trim(),
+        date: document.getElementById(`${t}-date`).value,
+        iva: document.getElementById(`${t}-iva`).value,
+        irpf: t === 'fac' ? document.getElementById('fac-irpf').value : '0',
+        power: t === 'pre' ? document.getElementById('pre-power').value.trim() : '',
+        hideUnit: t === 'pre' ? document.getElementById('pre-hide-unit').value : 'show',
+        client: {
+          name: document.getElementById(`${t}-client-name`).value.trim(),
+          cif: document.getElementById(`${t}-client-cif`).value.trim(),
+          phone: document.getElementById(`${t}-client-phone`).value.trim(),
+          addr: document.getElementById(`${t}-client-addr`).value.trim(),
+          instTitle: document.getElementById(`${t}-client-inst-title`).value.trim(),
+          inst: document.getElementById(`${t}-client-inst`).value.trim()
+        },
+        lines: currentLines[t].map(l => ({ qty: Number(l.qty)||0, desc: l.desc||'', price: l.included?0:(Number(l.price)||0), included: !!l.included })),
+        images: t === 'pre' ? currentQuoteImages.map(im => ({ ...im })) : [],
+        notes: document.getElementById(`${t}-notes`).value.trim(),
+        status: (findDoc(t, currentEditId[t]) || {}).status || 'Pendiente'
+      };
+    }
+
+    /* ============================================================
+       FIXED A4 DOCUMENT RENDERER (EXACT MATCH TO image_afb5d3.png)
+    ============================================================ */
+    function buildDocumentHTML(doc) {
+      const s = appData.settings;
+      const t = calcDocTotals(doc);
+      const isQ = doc.type === 'pre';
+      const bankM = /^(.*?)[\s:·-]*([A-Z]{2}\d{2}[\d ]+)$/.exec((s.bank || '').trim());
+      const bankName = (bankM ? bankM[1] : '').replace(/^CaixaBank$/i, 'Caixa Bank');
+      const bankIban = bankM ? bankM[2] : (s.bank || '');
+      const issuerCity = (s.address || '').split(',').pop().trim();
+      const displayNum = String(doc.number || '').replace(/^FAC-\d{4}-/, '');
+
+      // Mínimo de filas fijo para que el pie no se mueva. Si no caben en un A4, sigue en otra hoja con el mismo formato.
+      const minRows = isQ ? 10 : 8;
+      // Una nota de ISP guardada no se repite, ni aparece si la factura lleva IVA
+      const cleanNotes = (doc.notes || '').replace(/R[ée]gimen por inversi[óo]n del sujeto pasivo\.?/gi, '').trim();
+      const obsLines = (t.isISP ? 1 : 0) + cleanNotes.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 65)), 0);
+      const maxUnits = Math.max(5, 13 - Math.ceil(Math.max(0, obsLines - 5) * 0.65));
+      const chunks = [{ rows: [], units: 0 }];
+      (doc.lines || []).forEach(l => {
+        const inc = l.included || (isQ && doc.hideUnit === 'included');
+        const units = Math.max(1, Math.ceil(String(l.desc || '').length / 55));
+        let c = chunks[chunks.length - 1];
+        if (c.rows.length && c.units + units > maxUnits) { c = { rows: [], units: 0 }; chunks.push(c); }
+        c.units += units;
+        c.rows.push(`
+          <tr>
+            <td class="c-qty">${l.qty || ''}</td>
+            <td class="c-desc">${esc(l.desc || '')}</td>
+            <td class="c-unit">${inc ? 'Incluido' : fmtEur(l.price)}</td>
+            <td class="c-tot">${inc ? 'Incluido' : fmtEur(lineTotal(l))}</td>
+          </tr>
+        `);
+      });
+      chunks.forEach(c => {
+        while (c.rows.length < minRows && c.units < maxUnits) {
+          c.rows.push(`<tr><td class="c-qty">&nbsp;</td><td class="c-desc"></td><td class="c-unit"></td><td class="c-tot"></td></tr>`);
+          c.units++;
+        }
+      });
+
+      const obsText = t.isISP
+        ? `Régimen por inversión del sujeto pasivo.${cleanNotes ? '<br>' + esc(cleanNotes).replace(/\n/g, '<br>') : ''}`
+        : esc(cleanNotes).replace(/\n/g, '<br>');
+
+      const page1 = chunks.map((chunk, ci) => {
+        const last = ci === chunks.length - 1;
+        return `
+        <div class="gep-page${ci ? ' gep-page-break' : ''}">
+          <div class="gep-top">
+            <svg class="gep-arc-svg" xmlns="http://www.w3.org/2000/svg" width="408" height="234" viewBox="0 0 420 240" preserveAspectRatio="none">
+              <path d="M 10,0 C 5,115 160,185 420,210 L 420,228 C 145,205 -15,125 0,0 Z" fill="#F7D147"/>
+              <path d="M 90,0 C 80,105 215,165 420,182 L 420,0 Z" fill="#00B100"/>
+              <path d="M 185,0 C 175,90 275,130 420,138 L 420,0 Z" fill="#FFFFFF"/>
+            </svg>
+            <img src="logo.png" alt="GREEN.ECO POWER SPAIN" class="gep-logo-img" />
+
+            <div class="gep-issuer">
+              <div class="gep-issuer-name">${esc(s.name)}</div>
+              <div>${esc(s.address)}</div>
+              <div>${esc(issuerCity)}</div>
+              <div>NIF: ${esc(s.cif)}</div>
+              ${(s.email || '').split(/\s*[\/;,]\s*/).filter(Boolean).map(m => `<div>${esc(m)}</div>`).join('')}
+              <div>Móvil: ${esc(s.phone)}</div>
+            </div>
+
+            <div class="gep-meta-row">
+              <div class="gep-meta-col">
+                <div class="gep-meta-label">${isQ ? 'Nº de presupuesto' : 'Nº de factura'}</div>
+                <div class="gep-meta-val">${esc(displayNum)}</div>
+              </div>
+              <div class="gep-meta-col">
+                <div class="gep-meta-label">Fecha:</div>
+                <div class="gep-meta-val date">${fmtDateLong(doc.date)}</div>
+              </div>
+            </div>
+            ${chunks.length > 1 ? `<div class="gep-page-num">Página ${ci + 1} de ${chunks.length}</div>` : ''}
+          </div>
+
+          <div class="gep-parties">
+            <div class="gep-party-left">
+              <div class="gep-party-label">Cliente:</div>
+              <div class="gep-party-name">${esc(doc.client.name || '')}</div>
+              ${doc.client.cif ? `<div>${esc(doc.client.cif)}</div>` : ''}
+              ${doc.client.addr ? `<div>${esc(doc.client.addr)}</div>` : ''}
+              ${doc.client.phone ? `<div>teléfono ${esc(doc.client.phone)}</div>` : ''}
+            </div>
+            <div class="gep-party-right">
+              <div class="gep-party-label">Instalación en:</div>
+              ${doc.client.instTitle ? `<div class="gep-party-inst-name">${esc(doc.client.instTitle)}</div>` : ''}
+              <div style="font-size:9pt;">${esc(doc.client.inst || doc.client.addr || '')}</div>
+            </div>
+          </div>
+
+          <div class="gep-table-wrap">
+            <table class="gep-table">
+              <thead>
+                <tr>
+                  <th class="c-qty">Cantidad</th>
+                  <th class="c-desc">${isQ ? 'Componente' : 'Descripción'}</th>
+                  <th class="c-unit">${isQ ? 'Unidad' : 'Precio Unitario'}</th>
+                  <th class="c-tot">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${chunk.rows.join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="gep-mid-bottom">
+            <div class="gep-obs">${last ? `<strong>Observaciones:</strong><br>${obsText}` : 'Continúa en la página siguiente.'}</div>
+            <div class="gep-totals-box"${last ? '' : ' style="visibility:hidden"'}>
+              <div class="gep-trow"><span>Total Parcial:</span><span>${fmtEur(t.base)}</span></div>
+              <div class="gep-trow bold"><span>${t.isISP ? 'Sin IVA' : `IVA ${t.ivaRate}%`}</span><span>${t.isISP ? '' : fmtEur(t.ivaAmount)}</span></div>
+              ${t.irpfRate > 0 ? `<div class="gep-trow"><span>IRPF (-${t.irpfRate}%)</span><span>-${fmtEur(t.irpfAmount)}</span></div>` : ''}
+            </div>
+          </div>
+
+          <div class="gep-bottom">
+            <div class="gep-bank-box">
+              <div>Entidad bancaria: ${esc(bankName)}</div>
+              <div><strong>IBAN: ${esc(bankIban)}</strong></div>
+              <div>Titular: ${esc(s.bankHolder || s.name)}</div>
+            </div>
+            <div class="gep-grand-box"${last ? '' : ' style="visibility:hidden"'}>
+              <span>${isQ ? 'TOTAL PRESUPUESTO' : 'TOTAL FACTURA'}</span>
+              <span>${fmtEur(t.total)}</span>
+            </div>
+          </div>
+        </div>
+      `; }).join('');
+
+      // PAGE 2 FOR PRESUPUESTO (Vista previa + Uploaded images from gallery/files)
+      let page2 = '';
+      if (isQ && doc.images && doc.images.length > 0) {
+        // Dos imágenes por hoja: con tres o más la última quedaba cortada
+        for (let k = 0; k < doc.images.length; k += 2) {
+        const imgsHTML = doc.images.slice(k, k + 2).map(im => `
+          <div class="gep-p2-img-card">
+            <img src="${im.dataUrl}" alt="${esc(im.name || '')}" />
+            ${im.name ? `<div class="gep-p2-caption">${esc(im.name)}</div>` : ''}
+          </div>
+        `).join('');
+        page2 += `
+          <div class="gep-page gep-page-break">
+            <div class="gep-p2-header">
+              <div>${esc(s.name)}<br><span style="font-weight:400;">Autónomo</span></div>
+              <div>${esc(doc.client.name || 'Cliente')}<br><span style="font-weight:400;">Cliente</span></div>
+            </div>
+            <div class="gep-p2-title">VISTA PREVIA DE TU INSTALACIÓN</div>
+            <div class="gep-p2-meta">
+              <div><strong>Presupuesto:</strong> ${esc(doc.number)}</div>
+              ${doc.power ? `<div><strong>POTENCIA INSTALADA:</strong> ${esc(doc.power)}</div>` : ''}
+            </div>
+            <div class="gep-p2-gallery">
+              ${imgsHTML}
+            </div>
+          </div>
+        `;
+        }
+      }
+
+      return page1 + page2;
+    }
+
+    // Escala la hoja A4 al hueco disponible, en PC y en móvil, para que se vea siempre entera
+    function fitMobilePreviews() {
+      ['fac-preview', 'pre-preview'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el || !el.parentElement || !el.parentElement.clientWidth) return;
+        el.classList.add('gep-preview-scaler');
+        const scale = Math.min(1, el.parentElement.clientWidth / el.offsetWidth);
+        el.style.transform = `scale(${scale})`;
+        el.parentElement.style.height = Math.ceil(el.offsetHeight * scale) + 'px';
+      });
+    }
+    window.addEventListener('resize', fitMobilePreviews);
+
+    function renderDocPreview(t) {
+      document.getElementById(`${t}-preview`).innerHTML = buildDocumentHTML(readDocFromForm(t));
+      fitMobilePreviews();
+    }
+
+    function saveDoc(t, silent=false) {
+      const doc = readDocFromForm(t);
+      const k = t === 'fac' ? 'invoices' : 'quotes';
+      if (!appData.settings.cif) { showToast('Faltan tus datos fiscales: importa tu copia JSON o rellena Ajustes.', true); return null; }
+      if (!doc.client.name) { showToast('Introduce el nombre del cliente.', true); return null; }
+      if (!doc.number) { showToast('Falta el número del documento.', true); return null; }
+      if (!doc.date) { showToast('Falta la fecha.', true); return null; }
+      if (appData[k].some(d => d.id !== doc.id && (d.number || '').toUpperCase() === doc.number.toUpperCase())) { showToast('Ya existe otro documento con el número ' + doc.number + '.', true); return null; }
+      const prevClients = appData.clients.slice();
+      upsertClient(doc.client);
+      const exists = appData[k].some(d => d.id === doc.id);
+      if (!commitChange(k, exists ? appData[k].map(d => d.id === doc.id ? doc : d) : [doc, ...appData[k]])) { appData.clients = prevClients; return null; }
+      currentEditId[t] = doc.id;
+      setFormTitle(t); refreshClientPickers();
+      if (!silent) showToast(doc.number + ' guardado.' + (t === 'fac' && !doc.client.cif ? ' Ojo: falta el NIF/CIF del cliente.' : ''));
+      return doc;
+    }
+    function cancelDoc(t) { t === 'fac' ? openNewInvoice() : openNewQuote(); navigate('inicio'); }
+    function waitImages(root) {
+      return Promise.all(Array.from(root.querySelectorAll('img')).map(im => im.complete ? null : new Promise(ok => { im.onload = im.onerror = ok; })));
+    }
+    async function printHTML(doc) {
+      const box = document.getElementById('print-container');
+      box.innerHTML = buildDocumentHTML(doc);
+      await waitImages(box);
+      const title = document.title;
+      document.title = docFileName(doc); // nombre propuesto al elegir "Guardar como PDF"
+      window.addEventListener('afterprint', () => { document.title = title; }, { once: true });
+      window.print();
+    }
+    function docFileName(doc) { return (doc.type === 'fac' ? 'Factura_' : 'Presupuesto_') + String(doc.number || 'sin_numero').replace(/[^\w.-]+/g, '_'); }
+    function printDoc(t) { return printHTML(readDocFromForm(t)); }
+    function saveAndDownloadDoc(t) { const d = saveDoc(t, true); if (d) downloadDocPDF(d); }
+    // Captura cada hoja A4 por separado y la coloca en su página: sin hojas en blanco y sin depender del scroll
+    async function downloadDocPDF(doc) {
+      if (!doc) return;
+      if (typeof html2pdf === 'undefined') return printHTML(doc);
+      const sx = window.scrollX, sy = window.scrollY;
+      const stage = document.createElement('div');
+      stage.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;background:#fff;';
+      stage.innerHTML = buildDocumentHTML(doc);
+      document.body.appendChild(stage);
+      showToast('Generando PDF...');
+      try {
+        await waitImages(stage);
+        // html2canvas ignora object-fit: se calcula aquí el tamaño del logo para que no se deforme
+        stage.querySelectorAll('.gep-logo-img').forEach(im => {
+          if (!im.naturalWidth) { im.remove(); return; }
+          const bw = im.offsetWidth, bh = im.offsetHeight, k = Math.min(bw / im.naturalWidth, bh / im.naturalHeight);
+          const w = im.naturalWidth * k, h = im.naturalHeight * k;
+          im.style.cssText = `width:${w}px;height:${h}px;top:${im.offsetTop + (bh - h) / 2}px;left:${im.offsetLeft + (bw - w) / 2}px;right:auto;object-fit:fill;`;
+        });
+        // Tampoco dibuja bien el SVG de los arcos: se convierte antes en imagen
+        for (const svg of stage.querySelectorAll('.gep-arc-svg')) {
+          const src = new Image();
+          await new Promise((ok, ko) => { src.onload = ok; src.onerror = ko; src.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg)); });
+          const c = document.createElement('canvas'); c.width = 1224; c.height = 702;
+          c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+          const im = new Image(); im.className = 'gep-arc-svg'; im.src = c.toDataURL('image/png');
+          await im.decode();
+          svg.replaceWith(im);
+        }
+        window.scrollTo(0, 0);
+        const opt = {
+          margin: 0,
+          image: { type: 'jpeg', quality: 0.96 },
+          html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0, logging: false },
+          pagebreak: { mode: [] },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+        const shots = [];
+        for (const page of stage.querySelectorAll('.gep-page')) {
+          page.classList.remove('gep-page-break');
+          page.style.cssText = 'height:297mm;min-height:0;margin:0;box-shadow:none;overflow:hidden;';
+          const canvas = await html2pdf().set(opt).from(page).toCanvas().get('canvas');
+          shots.push(canvas.toDataURL('image/jpeg', 0.96));
+        }
+        const blank = document.createElement('div'); blank.style.height = '10px';
+        const pdf = await html2pdf().set(opt).from(blank).toPdf().get('pdf');
+        shots.forEach((img, i) => { if (i) pdf.addPage('a4', 'portrait'); pdf.addImage(img, 'JPEG', 0, 0, 210, 297); });
+        pdf.save(docFileName(doc) + '.pdf');
+        showToast('PDF descargado: ' + doc.number);
+      } catch (e) {
+        console.error(e);
+        showToast('No se pudo generar el PDF. Usa Imprimir y elige "Guardar como PDF".', true);
+      } finally {
+        stage.remove();
+        window.scrollTo(sx, sy);
+      }
+    }
+
+    function convertCurrentQuoteToInvoice() {
+      const q = readDocFromForm('pre');
+      if (!saveDoc('pre', true)) return;
+      openNewInvoice();
+      document.getElementById('fac-iva').value = q.iva;
+      document.getElementById('fac-client-name').value = q.client.name;
+      document.getElementById('fac-client-cif').value = q.client.cif;
+      document.getElementById('fac-client-phone').value = q.client.phone;
+      document.getElementById('fac-client-addr').value = q.client.addr;
+      document.getElementById('fac-client-inst-title').value = q.client.instTitle || '';
+      document.getElementById('fac-client-inst').value = q.client.inst || '';
+      currentLines.fac = q.lines.map(l => ({ ...l }));
+      renderLines('fac'); renderDocPreview('fac');
+    }
+
+    function setHistoryType(t, btn) { historyTypeFilter = t; document.querySelectorAll('.pill-tab').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderHistory(); }
+    function renderHistory() {
+      populateYearSelects();
+      const q = document.getElementById('hist-quarter').value, y = document.getElementById('hist-year').value, s = document.getElementById('hist-search').value.trim().toLowerCase();
+      let docs = [];
+      if (historyTypeFilter !== 'pre') docs.push(...appData.invoices);
+      if (historyTypeFilter !== 'fac') docs.push(...appData.quotes);
+      docs = docs.filter(d => (q === 'all' || String(getQuarter(d.date)) === q) && (y === 'all' || String(getYear(d.date)) === y) && (!s || (d.number + ' ' + (d.client?.name||'') + ' ' + (d.client?.cif||'') + ' ' + (d.client?.instTitle||'') + ' ' + (d.client?.inst||'') + ' ' + (d.lines||[]).map(l => l.desc).join(' ')).toLowerCase().includes(s))).sort((a,b) => (b.date||'').localeCompare(a.date||'') || (b.number||'').localeCompare(a.number||''));
+      document.getElementById('history-list').innerHTML = docs.length ? docs.map(d => {
+        const t = calcDocTotals(d);
+        return `<div class="history-item"><div><span class="badge ${d.type==='fac'?'badge-fac':'badge-pre'}">${d.type==='fac'?'Factura':'Presupuesto'}</span> <strong>${esc(d.number)}</strong> <span style="font-size:0.82rem;color:var(--text-muted);">${fmtDateLong(d.date)}</span><div style="font-weight:700;">${esc(d.client?.name)}</div><div style="font-size:0.82rem;color:var(--text-muted);">Base: ${fmtEurES(t.base)} · Total: <strong>${fmtEurES(t.total)}</strong>${d.images?.length ? ` · ${d.images.length} img` : ''}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><select class="status-select ${d.status==='Pagada'?'status-pagada':'status-pendiente'}" onchange="changeDocStatus('${d.type}','${d.id}',this.value)"><option ${d.status==='Pendiente'?'selected':''}>Pendiente</option><option ${d.status==='Pagada'?'selected':''}>Pagada</option></select><button class="btn btn-outline btn-sm" onclick="downloadDocPDF(findDoc('${d.type}','${d.id}'))">PDF</button><button class="btn btn-outline btn-sm" onclick="editDoc('${d.type}','${d.id}')">Editar</button><button class="btn btn-danger btn-sm" onclick="deleteDoc('${d.type}','${d.id}')">Eliminar</button></div></div>`;
+      }).join('') : '<div style="text-align:center;padding:30px;color:var(--text-muted);">No hay documentos.</div>';
+    }
+    function findDoc(t, id) { return (t === 'fac' ? appData.invoices : appData.quotes).find(d => d.id === id); }
+    function changeDocStatus(t, id, st) { const d = findDoc(t, id); if (d) { d.status = st; persistData(); renderHistory(); } }
+    function editDoc(t, id) {
+      const d = findDoc(t, id); if (!d) return;
+      currentEditId[t] = d.id;
+      document.getElementById(`${t}-num`).value = d.number;
+      document.getElementById(`${t}-date`).value = d.date;
+      document.getElementById(`${t}-iva`).value = d.iva;
+      document.getElementById(`${t}-client-name`).value = d.client?.name||'';
+      document.getElementById(`${t}-client-cif`).value = d.client?.cif||'';
+      document.getElementById(`${t}-client-phone`).value = d.client?.phone||'';
+      document.getElementById(`${t}-client-addr`).value = d.client?.addr||'';
+      document.getElementById(`${t}-client-inst-title`).value = d.client?.instTitle||'';
+      document.getElementById(`${t}-client-inst`).value = d.client?.inst||'';
+      document.getElementById(`${t}-notes`).value = d.notes||'';
+      document.getElementById(`${t}-client-picker`).value = '';
+      setFormTitle(t);
+      if (t === 'fac') document.getElementById('fac-irpf').value = d.irpf || '0';
+      if (t === 'pre') {
+        document.getElementById('pre-hide-unit').value = d.hideUnit || 'show';
+        document.getElementById('pre-power').value = d.power || '';
+        currentQuoteImages = Array.isArray(d.images) ? d.images.map(im => ({ ...im })) : [];
+        renderQuoteImageThumbs();
+      }
+      currentLines[t] = d.lines.map(l => ({ ...l }));
+      renderLines(t); navigate(t === 'fac' ? 'factura' : 'presupuesto');
+    }
+    function deleteDoc(t, id) {
+      const d = findDoc(t, id); if (!d) return;
+      if (!confirm(`¿Eliminar ${d.number}?` + (t === 'fac' ? ' Quedará un hueco en la numeración. Si ya la has entregado, lo correcto es una factura rectificativa.' : ''))) return;
+      const k = t === 'fac' ? 'invoices' : 'quotes';
+      if (!commitChange(k, appData[k].filter(x => x.id !== id))) return;
+      if (currentEditId[t] === id) { t === 'fac' ? openNewInvoice() : openNewQuote(); navigate('historial'); }
+      renderHistory();
+    }
+
+    function updateExpenseCalc() { const b = parseFloat(document.getElementById('exp-base').value)||0, r = parseFloat(document.getElementById('exp-iva').value)||0, i = b*r/100; document.getElementById('exp-iva-preview').textContent = fmtEurES(i); document.getElementById('exp-total-preview').textContent = fmtEurES(b+i); }
+    async function handleExpensePhoto(inp) {
+      const f = inp.files && inp.files[0]; if (!f) return;
+      try { currentExpensePhoto = await compressImage(f); showExpensePhoto(); }
+      catch (e) { showToast('No se pudo leer la foto.', true); }
+    }
+    function showExpensePhoto() { document.getElementById('exp-photo-img').src = currentExpensePhoto; document.getElementById('exp-photo-preview-box').classList.remove('hidden'); }
+    function clearExpensePhoto() { currentExpensePhoto = ''; document.getElementById('exp-photo').value = ''; document.getElementById('exp-photo-preview-box').classList.add('hidden'); }
+    function resetExpenseForm() { document.getElementById('exp-edit-id').value = ''; document.getElementById('exp-form-title').textContent = 'Registrar gasto'; document.getElementById('exp-date').value = todayISO(); document.getElementById('exp-desc').value = ''; document.getElementById('exp-base').value = ''; clearExpensePhoto(); updateExpenseCalc(); }
+    function saveExpense(e) {
+      e.preventDefault();
+      const editId = document.getElementById('exp-edit-id').value;
+      const exp = { id: editId || 'exp_' + Date.now(), date: document.getElementById('exp-date').value, category: document.getElementById('exp-cat').value, desc: document.getElementById('exp-desc').value.trim(), base: parseFloat(document.getElementById('exp-base').value)||0, ivaRate: parseFloat(document.getElementById('exp-iva').value)||0, photo: currentExpensePhoto };
+      const exists = appData.expenses.some(x => x.id === exp.id);
+      if (!commitChange('expenses', exists ? appData.expenses.map(x => x.id === exp.id ? exp : x) : [exp, ...appData.expenses])) return;
+      resetExpenseForm(); renderExpenses(); showToast('Gasto guardado.');
+    }
+    function editExpense(id) {
+      const x = appData.expenses.find(g => g.id === id); if (!x) return;
+      resetExpenseForm();
+      document.getElementById('exp-edit-id').value = x.id;
+      document.getElementById('exp-form-title').textContent = 'Editar gasto';
+      document.getElementById('exp-date').value = x.date;
+      document.getElementById('exp-cat').value = x.category;
+      document.getElementById('exp-desc').value = x.desc;
+      document.getElementById('exp-base').value = x.base;
+      document.getElementById('exp-iva').value = String(x.ivaRate);
+      if (x.photo) { currentExpensePhoto = x.photo; showExpensePhoto(); }
+      updateExpenseCalc();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function deleteExpense(id) {
+      if (!confirm('¿Eliminar este gasto?')) return;
+      if (!commitChange('expenses', appData.expenses.filter(x => x.id !== id))) return;
+      if (document.getElementById('exp-edit-id').value === id) resetExpenseForm();
+      renderExpenses();
+    }
+    function viewExpensePhoto(id) {
+      const x = appData.expenses.find(g => g.id === id); if (!x || !x.photo) return;
+      document.getElementById('modal-title').textContent = x.desc;
+      document.getElementById('modal-body').innerHTML = `<img src="${x.photo}" alt="Ticket" style="width:100%;" />`;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+    function renderExpenses() {
+      populateYearSelects();
+      const q = document.getElementById('exp-filter-q').value, y = document.getElementById('exp-filter-y').value;
+      const list = appData.expenses.filter(e => (q==='all'||String(getQuarter(e.date))===q) && (y==='all'||String(getYear(e.date))===y)).sort((a,b) => (b.date||'').localeCompare(a.date||''));
+      document.getElementById('expenses-list').innerHTML = list.length ? list.map(e => `<div class="history-item"><div><strong>${esc(e.desc)}</strong><div style="font-size:0.82rem;color:var(--text-muted);">${fmtDateLong(e.date)} · ${esc(e.category)} · ${fmtEurES(e.base)} + ${e.ivaRate}% IVA</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;">${e.photo ? `<button class="btn btn-outline btn-sm" onclick="viewExpensePhoto('${e.id}')">Ver ticket</button>` : ''}<button class="btn btn-outline btn-sm" onclick="editExpense('${e.id}')">Editar</button><button class="btn btn-danger btn-sm" onclick="deleteExpense('${e.id}')">Eliminar</button></div></div>`).join('') : '<div style="text-align:center;padding:24px;color:var(--text-muted);">Sin gastos.</div>';
+    }
+
+    // Modelo 130: importes acumulados desde el 1 de enero, menos retenciones y pagos de los trimestres anteriores del año
+    function calcModelo130(q, y) {
+      let pagado = 0, r = null;
+      for (let n = 1; n <= q; n++) {
+        let ing = 0, gas = 0, ret = 0;
+        appData.invoices.filter(f => f.date && getYear(f.date) === y && getQuarter(f.date) <= n).forEach(f => { const t = calcDocTotals(f); ing += t.base; ret += t.irpfAmount; });
+        appData.expenses.filter(e => e.date && getYear(e.date) === y && getQuarter(e.date) <= n).forEach(e => { gas += Number(e.base) || 0; });
+        const cuota = round2(Math.max(0, ing - gas) * 0.2);
+        const aPagar = Math.max(0, round2(cuota - ret - pagado));
+        r = { ing, gas, neto: ing - gas, cuota, ret, previos: pagado, aPagar };
+        pagado = round2(pagado + aPagar);
+      }
+      return r;
+    }
+    function renderTaxes() {
+      populateYearSelects();
+      const q = Number(document.getElementById('tax-quarter').value), y = Number(document.getElementById('tax-year').value);
+      let baseI = 0, baseISP = 0, ivaR = 0, ivaS = 0;
+      appData.invoices.filter(f => f.date && getQuarter(f.date)===q && getYear(f.date)===y).forEach(f => { const t = calcDocTotals(f); if (t.isISP) baseISP += t.base; else { baseI += t.base; ivaR += t.ivaAmount; } });
+      appData.expenses.filter(e => e.date && getQuarter(e.date)===q && getYear(e.date)===y).forEach(e => { ivaS += round2(e.base*e.ivaRate/100); });
+      const resIVA = round2(ivaR - ivaS), m = calcModelo130(q, y);
+      document.getElementById('tax-iva-breakdown').innerHTML = `<div class="doc-totals" style="width:100%;border:1px solid var(--border);border-radius:10px;overflow:hidden;"><div style="display:flex;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--border);"><span>Base sujeta a IVA</span><strong>${fmtEurES(baseI)}</strong></div><div style="display:flex;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--border);"><span>Base ISP (sin IVA)</span><strong>${fmtEurES(baseISP)}</strong></div><div style="display:flex;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--border);"><span>IVA Repercutido</span><strong>${fmtEurES(ivaR)}</strong></div><div style="display:flex;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--border);"><span>IVA Soportado</span><strong>${fmtEurES(ivaS)}</strong></div><div style="display:flex;justify-content:space-between;padding:10px 12px;background:var(--green);color:#fff;font-weight:800;"><span>${resIVA>=0?'A PAGAR (Mod. 303)':'A COMPENSAR'}</span><span>${fmtEurES(Math.abs(resIVA))}</span></div></div>`;
+      const row = (l, v) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-bottom:1px solid var(--border);"><span>${l}</span><strong>${v}</strong></div>`;
+      document.getElementById('tax-irpf-breakdown').innerHTML = `<div class="doc-totals" style="width:100%;border:1px solid var(--border);border-radius:10px;overflow:hidden;">${row('Ingresos desde enero', fmtEurES(m.ing))}${row('Gastos desde enero', fmtEurES(m.gas))}${row('Rendimiento neto acumulado', fmtEurES(m.neto))}${row('20% del rendimiento', fmtEurES(m.cuota))}${row('Retenciones practicadas', '-' + fmtEurES(m.ret))}${row('Pagos de trimestres anteriores', '-' + fmtEurES(m.previos))}<div style="display:flex;justify-content:space-between;padding:10px 12px;background:var(--yellow);color:#000;font-weight:800;"><span>IRPF orientativo del trimestre</span><span>${fmtEurES(m.aPagar)}</span></div></div><p style="font-size:0.78rem;color:var(--text-muted);margin-top:8px;">Cálculo sin gastos de difícil justificación ni otras deducciones. Confírmalo con tu asesor.</p>`;
+    }
+
+    function loadSettingsForm() {
+      const s = appData.settings;
+      document.getElementById('set-brand').value = s.brand; document.getElementById('set-name').value = s.name;
+      document.getElementById('set-cif').value = s.cif; document.getElementById('set-address').value = s.address;
+      document.getElementById('set-phone').value = s.phone; document.getElementById('set-email').value = s.email;
+      document.getElementById('set-bank').value = s.bank; document.getElementById('set-bank-holder').value = s.bankHolder || ''; document.getElementById('set-lock-enabled').checked = !!s.lockEnabled;
+    }
+    function saveSettings(e) {
+      e.preventDefault();
+      appData.settings.brand = document.getElementById('set-brand').value; appData.settings.name = document.getElementById('set-name').value;
+      appData.settings.cif = document.getElementById('set-cif').value; appData.settings.address = document.getElementById('set-address').value;
+      appData.settings.phone = document.getElementById('set-phone').value; appData.settings.email = document.getElementById('set-email').value;
+      appData.settings.bank = document.getElementById('set-bank').value; appData.settings.bankHolder = document.getElementById('set-bank-holder').value;
+      if (persistData()) showToast('Ajustes guardados.');
+    }
+    function toggleLockSetting() { if (!appData.settings.pin) { document.getElementById('set-lock-enabled').checked = false; showToast('Primero crea un PIN.', true); return; } appData.settings.lockEnabled = document.getElementById('set-lock-enabled').checked; persistData(); }
+    function updatePin() {
+      const v = document.getElementById('set-new-pin').value.trim();
+      if (v.length < 4) { showToast('El PIN debe tener al menos 4 caracteres.', true); return; }
+      const prev = appData.settings.pin;
+      appData.settings.pin = v;
+      if (!persistData()) { appData.settings.pin = prev; return; }
+      document.getElementById('set-new-pin').value = ''; showToast('PIN actualizado.');
+    }
+    function exportJSON() { downloadBlob(new Blob([JSON.stringify(appData,null,2)], { type: 'application/json' }), `GREEN_ECO_POWER_Backup_${todayISO()}.json`); }
+    function importJSON(inp) {
+      const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+      const r = new FileReader();
+      r.onload = e => {
+        let d;
+        try { d = JSON.parse(e.target.result); } catch { showToast('El archivo no es un JSON válido.', true); return; }
+        if (!d || !Array.isArray(d.invoices) || !Array.isArray(d.clients)) { showToast('Ese JSON no es una copia de esta aplicación.', true); return; }
+        const lista = k => Array.isArray(d[k]) ? d[k] : [];
+        if (!confirm(`La copia tiene ${d.invoices.length} facturas, ${lista('quotes').length} presupuestos y ${lista('expenses').length} gastos.\nSustituirá TODO lo que hay ahora en este dispositivo (${appData.invoices.length} facturas, ${appData.quotes.length} presupuestos, ${appData.expenses.length} gastos). ¿Continuar?`)) return;
+        const prev = appData;
+        appData = { settings: { ...DEFAULT_DATA.settings, ...(d.settings || {}) }, clients: d.clients, invoices: d.invoices, quotes: lista('quotes'), expenses: lista('expenses') };
+        if (!persistData()) { appData = prev; return; }
+        openNewInvoice(); openNewQuote(); resetExpenseForm(); navigate('inicio');
+        if (d.settings && d.settings.bankHolder) showToast('Copia importada.');
+        else showToast('Copia importada. Revisa "Titular de la cuenta" en Ajustes.', true);
+      };
+      r.readAsText(f);
+    }
+    function exportCSV(k) {
+      const n = v => (Number(v) || 0).toFixed(2).replace('.', ','); // coma decimal para Excel en español
+      const cell = v => { const x = String(v ?? ''); return /[;"\r\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+      const rows = k === 'fac'
+        ? [['Numero','Fecha','Cliente','NIF/CIF','Base','IVA %','Cuota IVA','IRPF','Total','Estado'], ...appData.invoices.map(f => { const t = calcDocTotals(f); return [f.number, f.date, f.client?.name||'', f.client?.cif||'', n(t.base), t.isISP ? 'ISP' : t.ivaRate, n(t.ivaAmount), n(t.irpfAmount), n(t.total), f.status]; })]
+        : [['Fecha','Categoria','Concepto','Base','IVA %','Cuota IVA','Total'], ...appData.expenses.map(e => { const c = round2(e.base * e.ivaRate / 100); return [e.date, e.category, e.desc, n(e.base), e.ivaRate, n(c), n(e.base + c)]; })];
+      downloadBlob(new Blob(['\uFEFF' + rows.map(r => r.map(cell).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8;' }), `${k === 'fac' ? 'facturas' : 'gastos'}_${todayISO()}.csv`);
+    }
+    function downloadBlob(b, n) { const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = n; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); }
+    function hideModal() { document.getElementById('modal-backdrop').classList.add('hidden'); }
+    function showToast(m, err) { const t = document.getElementById('toast'); t.textContent = m; t.style.background = err ? '#991B1B' : '#0F172A'; t.classList.remove('hidden'); clearTimeout(showToast.timer); showToast.timer = setTimeout(() => t.classList.add('hidden'), err ? 5500 : 3000); }
+
+    (function init() { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); buildNavs(); initSecurity(); populateYearSelects(); openNewInvoice(); openNewQuote(); resetExpenseForm(); navigate('inicio'); })();
+  </script>
+</body>
+</html>
