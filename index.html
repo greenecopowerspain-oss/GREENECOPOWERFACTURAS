@@ -437,7 +437,7 @@
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 500; display: flex; align-items: center; justify-content: center; padding: 16px; }
     .modal-box { background: #fff; border-radius: 16px; max-width: 560px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 20px; }
-    .toast { position: fixed; bottom: 84px; right: 20px; background: #0F172A; color: #fff; padding: 11px 16px; border-radius: 10px; font-size: 0.88rem; font-weight: 600; z-index: 900; }
+    .toast { position: fixed; bottom: 84px; right: 20px; background: #0F172A; color: #fff; padding: 11px 16px; border-radius: 10px; font-size: 0.88rem; font-weight: 600; z-index: 10000; }
 
     #print-container { display: none; }
     @page {
@@ -530,12 +530,13 @@
         </div>
       </div>
       <h1>Acceso restringido</h1>
-      <p>Introduce tu PIN o contraseña para continuar</p>
+      <p id="lock-text">Introduce tu PIN o contraseña para continuar</p>
       <form id="unlock-form">
         <input type="password" id="unlock-pin" class="lock-input" placeholder="••••" required />
         <div id="unlock-error" class="lock-error"></div>
-        <button type="submit" class="btn btn-primary" style="width:100%;padding:13px;">Desbloquear aplicación</button>
+        <button type="submit" id="unlock-btn" class="btn btn-primary" style="width:100%;padding:13px;">Desbloquear aplicación</button>
       </form>
+      <label id="lock-import" class="btn btn-primary hidden" style="width:100%;padding:13px;">Cargar copia JSON<input type="file" accept=".json,application/json" class="hidden" onchange="importJSON(this)" /></label>
     </div>
   </div>
 
@@ -803,7 +804,7 @@
             <div>
               <div class="card">
                 <h3 class="card-title">Seguridad</h3>
-                <div class="form-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="set-lock-enabled" style="width:auto;" onchange="toggleLockSetting()" />Exigir PIN al iniciar</label></div>
+                <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:10px;">El PIN se pide siempre al abrir la aplicación.</p>
                 <div class="form-group"><label>Nuevo PIN</label><div style="display:flex;gap:8px;"><input type="password" id="set-new-pin" placeholder="Mín. 4 caracteres" /><button type="button" class="btn btn-solar" onclick="updatePin()">Cambiar PIN</button></div></div>
                 <button type="button" class="btn btn-outline" onclick="lockApp()">Bloquear sesión ahora</button>
               </div>
@@ -909,21 +910,35 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    // El bloqueo sale siempre. Sin datos solo se entra cargando la copia JSON, que trae el PIN: así no hay ninguna clave en este código público.
+    function hasData() { return !!(appData.settings.cif || appData.invoices.length); }
     function initSecurity() {
-      if (!appData.settings.pin) appData.settings.lockEnabled = false;
-      document.getElementById('lock-screen').classList.toggle('hidden', !appData.settings.lockEnabled);
-      document.getElementById('app-shell').classList.toggle('hidden', appData.settings.lockEnabled);
+      const data = hasData(), pin = !!appData.settings.pin;
+      document.getElementById('lock-text').textContent = !data ? 'Dispositivo no autorizado. Carga tu copia de datos para activarlo.' : pin ? 'Introduce tu PIN o contraseña para continuar' : 'Crea un PIN o contraseña (mínimo 4 caracteres)';
+      document.getElementById('unlock-form').classList.toggle('hidden', !data);
+      document.getElementById('lock-import').classList.toggle('hidden', data);
+      document.getElementById('unlock-btn').textContent = pin ? 'Desbloquear aplicación' : 'Guardar PIN y entrar';
+      document.getElementById('unlock-pin').value = '';
+      document.getElementById('unlock-error').textContent = '';
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('lock-screen').classList.remove('hidden');
     }
     document.getElementById('unlock-form').addEventListener('submit', e => {
       e.preventDefault();
-      if (document.getElementById('unlock-pin').value === appData.settings.pin) {
-        document.getElementById('unlock-error').textContent = '';
-        document.getElementById('unlock-pin').value = '';
-        document.getElementById('lock-screen').classList.add('hidden');
-        document.getElementById('app-shell').classList.remove('hidden');
-      } else document.getElementById('unlock-error').textContent = 'PIN incorrecto.';
+      const v = document.getElementById('unlock-pin').value.trim(), err = document.getElementById('unlock-error');
+      if (!hasData()) return;
+      if (!appData.settings.pin) {
+        if (v.length < 4) { err.textContent = 'Mínimo 4 caracteres.'; return; }
+        appData.settings.pin = v;
+        if (!persistData()) { appData.settings.pin = ''; return; }
+      } else if (v !== appData.settings.pin) { err.textContent = 'PIN incorrecto.'; return; }
+      err.textContent = '';
+      document.getElementById('unlock-pin').value = '';
+      document.getElementById('lock-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      navigate('inicio');
     });
-    function lockApp() { if (!appData.settings.pin) { showToast('Primero crea un PIN en Ajustes.', true); return; } document.getElementById('app-shell').classList.add('hidden'); document.getElementById('lock-screen').classList.remove('hidden'); }
+    function lockApp() { initSecurity(); }
 
     // Fecha local (toISOString usa UTC y de madrugada devolvía el día anterior)
     function todayISO() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -1577,7 +1592,7 @@
       document.getElementById('set-brand').value = s.brand; document.getElementById('set-name').value = s.name;
       document.getElementById('set-cif').value = s.cif; document.getElementById('set-address').value = s.address;
       document.getElementById('set-phone').value = s.phone; document.getElementById('set-email').value = s.email;
-      document.getElementById('set-bank').value = s.bank; document.getElementById('set-bank-holder').value = s.bankHolder || ''; document.getElementById('set-lock-enabled').checked = !!s.lockEnabled;
+      document.getElementById('set-bank').value = s.bank; document.getElementById('set-bank-holder').value = s.bankHolder || '';
     }
     function saveSettings(e) {
       e.preventDefault();
@@ -1587,7 +1602,6 @@
       appData.settings.bank = document.getElementById('set-bank').value; appData.settings.bankHolder = document.getElementById('set-bank-holder').value;
       if (persistData()) showToast('Ajustes guardados.');
     }
-    function toggleLockSetting() { if (!appData.settings.pin) { document.getElementById('set-lock-enabled').checked = false; showToast('Primero crea un PIN.', true); return; } appData.settings.lockEnabled = document.getElementById('set-lock-enabled').checked; persistData(); }
     function updatePin() {
       const v = document.getElementById('set-new-pin').value.trim();
       if (v.length < 4) { showToast('El PIN debe tener al menos 4 caracteres.', true); return; }
@@ -1605,11 +1619,11 @@
         try { d = JSON.parse(e.target.result); } catch { showToast('El archivo no es un JSON válido.', true); return; }
         if (!d || !Array.isArray(d.invoices) || !Array.isArray(d.clients)) { showToast('Ese JSON no es una copia de esta aplicación.', true); return; }
         const lista = k => Array.isArray(d[k]) ? d[k] : [];
-        if (!confirm(`La copia tiene ${d.invoices.length} facturas, ${lista('quotes').length} presupuestos y ${lista('expenses').length} gastos.\nSustituirá TODO lo que hay ahora en este dispositivo (${appData.invoices.length} facturas, ${appData.quotes.length} presupuestos, ${appData.expenses.length} gastos). ¿Continuar?`)) return;
+        if (hasData() && !confirm(`La copia tiene ${d.invoices.length} facturas, ${lista('quotes').length} presupuestos y ${lista('expenses').length} gastos.\nSustituirá TODO lo que hay ahora en este dispositivo (${appData.invoices.length} facturas, ${appData.quotes.length} presupuestos, ${appData.expenses.length} gastos). ¿Continuar?`)) return;
         const prev = appData;
         appData = { settings: { ...DEFAULT_DATA.settings, ...(d.settings || {}) }, clients: d.clients, invoices: d.invoices, quotes: lista('quotes'), expenses: lista('expenses') };
         if (!persistData()) { appData = prev; return; }
-        openNewInvoice(); openNewQuote(); resetExpenseForm(); navigate('inicio');
+        openNewInvoice(); openNewQuote(); resetExpenseForm(); navigate('inicio'); initSecurity();
         if (d.settings && d.settings.bankHolder) showToast('Copia importada.');
         else showToast('Copia importada. Revisa "Titular de la cuenta" en Ajustes.', true);
       };
