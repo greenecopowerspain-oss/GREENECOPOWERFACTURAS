@@ -439,6 +439,33 @@
     .modal-box { background: #fff; border-radius: 16px; max-width: 560px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 20px; }
     .toast { position: fixed; bottom: 84px; right: 20px; background: #0F172A; color: #fff; padding: 11px 16px; border-radius: 10px; font-size: 0.88rem; font-weight: 600; z-index: 10000; }
 
+    .home-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .home-bar h2, .home-h2 { font-size: 1.15rem; font-weight: 800; }
+    .home-h2 { margin-top: 26px; }
+    .home-filters { display: flex; gap: 8px; }
+    .home-filters select { width: auto; font-weight: 700; }
+    .q-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 12px; overflow: hidden; }
+    .q-card summary { list-style: none; cursor: pointer; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; }
+    .q-card summary::-webkit-details-marker { display: none; }
+    .q-card[open] summary { background: var(--green-soft); }
+    .q-name { font-weight: 800; font-size: 1.05rem; }
+    .q-name::before { content: '▸'; display: inline-block; width: 20px; color: var(--green); }
+    .q-card[open] .q-name::before { content: '▾'; }
+    .q-name small { font-weight: 600; font-size: 0.82rem; color: var(--text-muted); margin-left: 6px; }
+    .q-nums { display: flex; gap: 24px; }
+    .q-nums div { text-align: right; font-weight: 800; white-space: nowrap; }
+    .q-nums span { display: block; font-size: 0.74rem; font-weight: 600; color: var(--text-muted); }
+    .mov { display: grid; grid-template-columns: 105px minmax(0, 1fr) auto auto; gap: 4px 14px; align-items: center; padding: 11px 16px; border-top: 1px solid var(--border); }
+    .mov > .badge { justify-self: start; }
+    .mov-main { min-width: 0; }
+    .mov-main div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mov-sub { font-size: 0.82rem; color: var(--text-muted); }
+    .mov-amt { font-weight: 800; text-align: right; white-space: nowrap; }
+    .mov-st { font-size: 0.76rem; font-weight: 700; color: var(--green); }
+    .mov-st.pend { color: #B45309; }
+    .mov-act { display: flex; gap: 6px; }
+    .badge-exp { background: #F1F5F9; color: #334155; }
+
     #print-container { display: none; }
     @page {
       size: A4 portrait;
@@ -512,6 +539,24 @@
         align-items: center !important;
       }
       .line-item-row.line-header { display: none !important; }
+      #home-kpis { gap: 10px; }
+      #home-kpis .kpi-card { padding: 12px; }
+      #home-kpis .kpi-value { font-size: 1.15rem; }
+      #home-kpis .kpi-card:first-child { grid-column: 1 / -1; }
+      .home-filters { width: 100%; }
+      .home-filters select { flex: 1; min-width: 0; }
+      .q-nums { width: 100%; justify-content: space-between; gap: 8px; }
+      .q-nums div { text-align: left; font-size: 0.92rem; }
+      .mov { grid-template-columns: minmax(0, 1fr) auto; }
+      .home-filters select:first-child { flex: 1.7; }
+      #view-inicio .quick-card { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 12px 14px; gap: 2px 12px; }
+      #view-inicio .quick-icon { width: 34px; height: 34px; }
+      #view-inicio .quick-meta { width: 100%; padding-left: 46px; margin-top: -8px; }
+      #view-inicio .grid-3 { gap: 10px; }
+      .mov-main { grid-column: 1; grid-row: 2; }
+      .mov-main div { white-space: normal; }
+      .mov-amt { grid-column: 2; grid-row: 2; }
+      .mov-act { grid-column: 2; grid-row: 1; justify-content: flex-end; }
       .line-item-row input[data-field="desc"] { grid-column: 1 / -1 !important; order: -1; }
       .line-item-row:not(.quote-row) input:nth-of-type(3) { grid-column: 2 / -1 !important; }
       .line-total-cell { grid-column: 1 / 3 !important; text-align: left !important; font-size: 0.85rem !important; color: var(--green); }
@@ -571,16 +616,7 @@
       <main class="main-content">
         <!-- 1. INICIO -->
         <section id="view-inicio" class="view-section">
-          <div class="page-header">
-            <div><h1 class="page-title" id="home-greeting">Hola</h1><p class="page-subtitle">Resumen de actividad — GREEN.ECO POWER SPAIN</p></div>
-            <div style="display:flex;gap:8px;">
-              <select id="home-quarter" onchange="renderInicio()" style="width:auto;font-weight:700;">
-                <option value="1">1T (Ene–Mar)</option><option value="2">2T (Abr–Jun)</option>
-                <option value="3">3T (Jul–Sep)</option><option value="4">4T (Oct–Dic)</option>
-              </select>
-              <select id="home-year" onchange="renderInicio()" style="width:auto;font-weight:700;"></select>
-            </div>
-          </div>
+          <div class="page-header"><div><h1 class="page-title" id="home-greeting">Hola</h1><p class="page-subtitle">Resumen de actividad — GREEN.ECO POWER SPAIN</p></div></div>
           <div id="no-data-card" class="card hidden" style="border:2px solid var(--yellow);background:var(--yellow-soft);">
             <h3 class="card-title">Este dispositivo aún no tiene datos</h3>
             <p style="margin-bottom:12px;">Importa tu copia JSON para cargar los datos fiscales, los clientes y las facturas.</p>
@@ -597,8 +633,21 @@
               <div class="quick-icon">€</div><div class="quick-title">Apuntar un gasto</div><div class="quick-meta">Registrar ticket o factura recibida</div>
             </button>
           </div>
-          <h2 style="font-size:1.05rem;font-weight:800;margin-bottom:12px;">Resumen financiero del periodo</h2>
+          <div class="home-bar">
+            <h2 id="home-period">Resumen</h2>
+            <div class="home-filters">
+              <select id="home-quarter" onchange="renderInicio()" aria-label="Trimestre">
+                <option value="all">Todos los trimestres</option>
+                <option value="1">1T (Ene–Mar)</option><option value="2">2T (Abr–Jun)</option>
+                <option value="3">3T (Jul–Sep)</option><option value="4">4T (Oct–Dic)</option>
+              </select>
+              <select id="home-year" onchange="renderInicio()" aria-label="Año"></select>
+            </div>
+          </div>
           <div class="grid-5" id="home-kpis"></div>
+          <h2 class="home-h2">Movimientos por trimestre</h2>
+          <p class="page-subtitle" style="margin-bottom:12px;">Pulsa un trimestre para ver u ocultar sus facturas, presupuestos y gastos.</p>
+          <div id="home-list"></div>
         </section>
 
         <!-- 2. FACTURA -->
@@ -804,8 +853,7 @@
             <div>
               <div class="card">
                 <h3 class="card-title">Seguridad</h3>
-                <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:10px;">El PIN se pide siempre al abrir la aplicación.</p>
-                <div class="form-group"><label>Nuevo PIN</label><div style="display:flex;gap:8px;"><input type="password" id="set-new-pin" placeholder="Mín. 4 caracteres" /><button type="button" class="btn btn-solar" onclick="updatePin()">Cambiar PIN</button></div></div>
+                <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:10px;">La contraseña es la misma en todos los dispositivos y se pide siempre al abrir.</p>
                 <button type="button" class="btn btn-outline" onclick="lockApp()">Bloquear sesión ahora</button>
               </div>
               <div class="card">
@@ -841,7 +889,7 @@
     const STORAGE_KEY = 'green_eco_power_spain_v4';
     // Sin datos personales: este archivo es público. Los datos entran por Ajustes > Importar JSON y viven solo en cada dispositivo.
     const DEFAULT_DATA = {
-      settings: { brand: 'GREEN.ECO POWER SPAIN', name: '', cif: '', address: '', phone: '', email: '', bank: '', bankHolder: '', pin: '', lockEnabled: false },
+      settings: { brand: 'GREEN.ECO POWER SPAIN', name: '', cif: '', address: '', phone: '', email: '', bank: '', bankHolder: '', },
       clients: [], invoices: [], quotes: [], expenses: []
     };
 
@@ -910,30 +958,36 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // El bloqueo sale siempre. Sin datos solo se entra cargando la copia JSON, que trae el PIN: así no hay ninguna clave en este código público.
+    // Clave única para todos los dispositivos. Aquí solo está su huella (PBKDF2), no la clave.
+    const ACCESS = { salt: '613272acca1207458b0a492697ea5630', hash: '169ada3cd3f56133773345fa52b46f12cd66fad25cd5385d90f61fed6c5b432e', iter: 600000 };
+    async function checkPassword(text) {
+      const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(text), 'PBKDF2', false, ['deriveBits']);
+      const salt = Uint8Array.from(ACCESS.salt.match(/../g), x => parseInt(x, 16));
+      const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: ACCESS.iter }, key, 256);
+      return Array.from(new Uint8Array(bits), b => b.toString(16).padStart(2, '0')).join('') === ACCESS.hash;
+    }
+    // El bloqueo sale siempre. Sin datos solo se avanza cargando la copia JSON.
     function hasData() { return !!(appData.settings.cif || appData.invoices.length); }
     function initSecurity() {
-      const data = hasData(), pin = !!appData.settings.pin;
-      document.getElementById('lock-text').textContent = !data ? 'Dispositivo no autorizado. Carga tu copia de datos para activarlo.' : pin ? 'Introduce tu PIN o contraseña para continuar' : 'Crea un PIN o contraseña (mínimo 4 caracteres)';
+      const data = hasData();
+      document.getElementById('lock-text').textContent = data ? 'Introduce la contraseña para continuar' : 'Dispositivo no autorizado. Carga tu copia de datos para activarlo.';
       document.getElementById('unlock-form').classList.toggle('hidden', !data);
       document.getElementById('lock-import').classList.toggle('hidden', data);
-      document.getElementById('unlock-btn').textContent = pin ? 'Desbloquear aplicación' : 'Guardar PIN y entrar';
       document.getElementById('unlock-pin').value = '';
       document.getElementById('unlock-error').textContent = '';
       document.getElementById('app-shell').classList.add('hidden');
       document.getElementById('lock-screen').classList.remove('hidden');
     }
-    document.getElementById('unlock-form').addEventListener('submit', e => {
+    document.getElementById('unlock-form').addEventListener('submit', async e => {
       e.preventDefault();
-      const v = document.getElementById('unlock-pin').value.trim(), err = document.getElementById('unlock-error');
       if (!hasData()) return;
-      if (!appData.settings.pin) {
-        if (v.length < 4) { err.textContent = 'Mínimo 4 caracteres.'; return; }
-        appData.settings.pin = v;
-        if (!persistData()) { appData.settings.pin = ''; return; }
-      } else if (v !== appData.settings.pin) { err.textContent = 'PIN incorrecto.'; return; }
-      err.textContent = '';
-      document.getElementById('unlock-pin').value = '';
+      const inp = document.getElementById('unlock-pin'), err = document.getElementById('unlock-error'), btn = document.getElementById('unlock-btn');
+      btn.disabled = true; err.textContent = '';
+      let ok = false;
+      try { ok = await checkPassword(inp.value.trim()); }
+      catch (x) { err.textContent = 'Abre la aplicación con su dirección https.'; btn.disabled = false; return; }
+      btn.disabled = false; inp.value = '';
+      if (!ok) { err.textContent = 'Contraseña incorrecta.'; return; }
       document.getElementById('lock-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
       navigate('inicio');
@@ -947,7 +1001,7 @@
     function getQuarter(d) { return Math.ceil((new Date(d + 'T12:00:00').getMonth() + 1) / 3); }
     function getYear(d) { return new Date(d + 'T12:00:00').getFullYear(); }
     function fmtEur(n) { return '€' + (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-    function fmtEurES(n) { return (Number(n) || 0).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
+    function fmtEurES(n) { return (Number(n) || 0).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' }) + ' €'; }
     const MESES_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
     function fmtDateLong(iso) {
       if (!iso) return '';
@@ -964,10 +1018,10 @@
       ['home-year','tax-year','exp-filter-y','hist-year'].forEach(id => {
         const sel = document.getElementById(id);
         const prev = sel.value;
-        sel.innerHTML = (id === 'hist-year' || id === 'exp-filter-y' ? '<option value="all">Todos los años</option>' : '') + years.map(y => `<option value="${y}">${y}</option>`).join('');
+        sel.innerHTML = (id !== 'tax-year' ? '<option value="all">Todos los años</option>' : '') + years.map(y => `<option value="${y}">${y}</option>`).join('');
         sel.value = prev || String(nowY);
       });
-      if (!document.getElementById('home-quarter').dataset.init) { document.getElementById('home-quarter').value = q; document.getElementById('home-quarter').dataset.init = '1'; }
+      if (!document.getElementById('home-quarter').dataset.init) { document.getElementById('home-quarter').value = 'all'; document.getElementById('home-quarter').dataset.init = '1'; }
       if (!document.getElementById('tax-quarter').dataset.init) { document.getElementById('tax-quarter').value = q; document.getElementById('tax-quarter').dataset.init = '1'; }
     }
 
@@ -993,18 +1047,50 @@
       return { base, isISP, ivaRate, ivaAmount, irpfRate, irpfAmount, total: round2(base + ivaAmount - irpfAmount) };
     }
 
+    // Inicio: todos los movimientos agrupados por trimestre
+    function renderHomeList(invoices, quotes, expenses, sums) {
+      const NOMBRES = ['Enero – Marzo', 'Abril – Junio', 'Julio – Septiembre', 'Octubre – Diciembre'];
+      const groups = {};
+      [...invoices.map(d => ['fac', d]), ...quotes.map(d => ['pre', d]), ...expenses.map(d => ['exp', d])].forEach(([k, d]) => {
+        const key = getYear(d.date) + '-' + getQuarter(d.date);
+        (groups[key] = groups[key] || { fac: [], pre: [], exp: [], all: [] })[k].push(d);
+        groups[key].all.push([k, d]);
+      });
+      const keys = Object.keys(groups).sort().reverse();
+      document.getElementById('home-list').innerHTML = keys.map((key, i) => {
+        const g = groups[key], [y, q] = key.split('-'), t = sums(g.fac, g.exp), iva = round2(t.ivaC - t.ivaS);
+        const count = [[g.fac, 'factura'], [g.pre, 'presupuesto'], [g.exp, 'gasto']].filter(x => x[0].length).map(x => `${x[0].length} ${x[1]}${x[0].length > 1 ? 's' : ''}`).join(' · ');
+        g.all.sort((a, b) => b[1].date.localeCompare(a[1].date) || String(b[1].number || '').localeCompare(String(a[1].number || '')));
+        return `<details class="q-card"${keys.length === 1 ? ' open' : ''}><summary>
+          <div class="q-name">${q}T ${y}<small>${NOMBRES[q - 1]} · ${count}</small></div>
+          <div class="q-nums"><div><span>Facturado</span>${fmtEurES(t.fact)}</div><div><span>Gastos</span>${fmtEurES(t.gast)}</div><div><span>${iva >= 0 ? 'IVA a pagar' : 'IVA a compensar'}</span>${fmtEurES(Math.abs(iva))}</div></div>
+        </summary>${g.all.map(homeRow).join('')}</details>`;
+      }).join('') || '<div class="card" style="text-align:center;color:var(--text-muted);">No hay movimientos en este periodo.</div>';
+    }
+    function homeRow([k, d]) {
+      if (k === 'exp') return `<div class="mov"><span class="badge badge-exp">Gasto</span><div class="mov-main"><div><strong>${esc(d.desc)}</strong></div><div class="mov-sub">${fmtDateLong(d.date)} · ${esc(d.category)}</div></div><div class="mov-amt">-${fmtEurES(round2(d.base * (1 + d.ivaRate / 100)))}</div><div class="mov-act"><button class="btn btn-outline btn-sm" onclick="navigate('gastos');editExpense('${d.id}')">Ver</button></div></div>`;
+      const paid = d.status === 'Pagada';
+      return `<div class="mov"><span class="badge badge-${k}">${k === 'fac' ? 'Factura' : 'Presupuesto'}</span><div class="mov-main"><div><strong>${esc(d.number)}</strong> · ${esc(d.client?.name)}</div><div class="mov-sub">${fmtDateLong(d.date)} · ${esc((d.lines || []).map(l => l.desc).filter(Boolean).join(', '))}</div></div><div class="mov-amt">${fmtEurES(calcDocTotals(d).total)}${k === 'fac' ? `<div class="mov-st${paid ? '' : ' pend'}">${paid ? 'Pagada' : 'Pendiente'}</div>` : ''}</div><div class="mov-act"><button class="btn btn-outline btn-sm" onclick="editDoc('${k}','${d.id}')">Ver</button><button class="btn btn-outline btn-sm" onclick="downloadDocPDF(findDoc('${k}','${d.id}'))">PDF</button></div></div>`;
+    }
     function renderInicio() {
       populateYearSelects();
       const h = new Date().getHours();
       document.getElementById('home-greeting').textContent = (h >= 6 && h < 14 ? 'Buenos días' : h >= 14 && h < 21 ? 'Buenas tardes' : 'Buenas noches') + (appData.settings.name ? ', ' + appData.settings.name.split(' ')[0] : '');
       document.getElementById('no-data-card').classList.toggle('hidden', !!(appData.settings.cif || appData.invoices.length));
-      const q = Number(document.getElementById('home-quarter').value);
-      const y = Number(document.getElementById('home-year').value);
+      const qSel = document.getElementById('home-quarter').value, ySel = document.getElementById('home-year').value;
+      const inPeriod = d => d.date && (qSel === 'all' || String(getQuarter(d.date)) === qSel) && (ySel === 'all' || String(getYear(d.date)) === ySel);
       document.getElementById('next-fac-label').textContent = 'Siguiente nº: ' + getNextDocNumber('fac');
       document.getElementById('next-pre-label').textContent = 'Siguiente nº: ' + getNextDocNumber('pre');
-      let fact = 0, ivaC = 0, gast = 0, ivaS = 0;
-      appData.invoices.filter(f => f.date && getQuarter(f.date) === q && getYear(f.date) === y).forEach(f => { const t = calcDocTotals(f); fact += t.base; if (!t.isISP) ivaC += t.ivaAmount; });
-      appData.expenses.filter(e => e.date && getQuarter(e.date) === q && getYear(e.date) === y).forEach(e => { gast += Number(e.base)||0; ivaS += round2((Number(e.base)||0)*(Number(e.ivaRate)||0)/100); });
+      const invoices = appData.invoices.filter(inPeriod), quotes = appData.quotes.filter(inPeriod), expenses = appData.expenses.filter(inPeriod);
+      const sums = (facs, exps) => {
+        let fact = 0, ivaC = 0, gast = 0, ivaS = 0;
+        facs.forEach(f => { const t = calcDocTotals(f); fact += t.base; ivaC += t.ivaAmount; });
+        exps.forEach(e => { gast += Number(e.base) || 0; ivaS += round2((Number(e.base) || 0) * (Number(e.ivaRate) || 0) / 100); });
+        return { fact: round2(fact), ivaC: round2(ivaC), gast: round2(gast), ivaS: round2(ivaS) };
+      };
+      const { fact, ivaC, gast, ivaS } = sums(invoices, expenses);
+      document.getElementById('home-period').textContent = (qSel === 'all' ? 'Todos los trimestres' : qSel + 'º trimestre') + (ySel === 'all' ? ' · todos los años' : ' · ' + ySel);
+      renderHomeList(invoices, quotes, expenses, sums);
       const ivaP = ivaC - ivaS;
       document.getElementById('home-kpis').innerHTML = `
         <div class="kpi-card highlight"><div class="kpi-label">Facturado (sin IVA)</div><div class="kpi-value">${fmtEurES(fact)}</div></div>
@@ -1601,14 +1687,6 @@
       appData.settings.phone = document.getElementById('set-phone').value; appData.settings.email = document.getElementById('set-email').value;
       appData.settings.bank = document.getElementById('set-bank').value; appData.settings.bankHolder = document.getElementById('set-bank-holder').value;
       if (persistData()) showToast('Ajustes guardados.');
-    }
-    function updatePin() {
-      const v = document.getElementById('set-new-pin').value.trim();
-      if (v.length < 4) { showToast('El PIN debe tener al menos 4 caracteres.', true); return; }
-      const prev = appData.settings.pin;
-      appData.settings.pin = v;
-      if (!persistData()) { appData.settings.pin = prev; return; }
-      document.getElementById('set-new-pin').value = ''; showToast('PIN actualizado.');
     }
     function exportJSON() { downloadBlob(new Blob([JSON.stringify(appData,null,2)], { type: 'application/json' }), `GREEN_ECO_POWER_Backup_${todayISO()}.json`); }
     function importJSON(inp) {
